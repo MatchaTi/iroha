@@ -24,7 +24,7 @@ export function AccordionDoc({ design }: { design: Design }) {
       title="Accordions"
       description="An accordion stacks sections of content and reveals one at a time."
       preview={
-        <Accordion defaultValue={["item-1"]}>
+        <Accordion>
           <AccordionItem value="item-1">
             <AccordionTrigger>Is it accessible?</AccordionTrigger>
             <AccordionContent>
