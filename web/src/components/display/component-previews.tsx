@@ -401,7 +401,7 @@ export const COMPONENT_PREVIEWS: ComponentPreview[] = [
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <p className="text-xs text-muted-foreground">Content goes here.</p>
+          <p className="text-xs">Content goes here.</p>
         </CardContent>
       </Card>
     ),
@@ -473,8 +473,8 @@ export const COMPONENT_PREVIEWS: ComponentPreview[] = [
             </Button>
           }
         />
-        <CollapsibleContent className="pt-2 text-xs text-muted-foreground">
-          Hidden content revealed on click.
+        <CollapsibleContent className="pt-2">
+          <p className="text-xs">Hidden content revealed on click.</p>
         </CollapsibleContent>
       </Collapsible>
     ),
@@ -520,8 +520,8 @@ export const COMPONENT_PREVIEWS: ComponentPreview[] = [
     slug: "context-menu",
     preview: (
       <ContextMenu>
-        <ContextMenuTrigger className="grid h-24 w-full place-items-center rounded-xl border border-dashed text-xs text-muted-foreground">
-          Right click here
+        <ContextMenuTrigger className="grid h-24 w-full place-items-center rounded-xl border border-dashed">
+          <p className="text-xs">Right click here</p>
         </ContextMenuTrigger>
         <ContextMenuContent>
           <ContextMenuItem>Back</ContextMenuItem>
@@ -628,9 +628,7 @@ export const COMPONENT_PREVIEWS: ComponentPreview[] = [
         />
         <HoverCardContent>
           <p className="text-sm font-medium">Iroha Design System</p>
-          <p className="text-xs text-muted-foreground">
-            Tokens, components and more.
-          </p>
+          <p className="text-xs">Tokens, components and more.</p>
         </HoverCardContent>
       </HoverCard>
     ),
@@ -688,8 +686,8 @@ export const COMPONENT_PREVIEWS: ComponentPreview[] = [
     label: "Kbd",
     slug: "kbd",
     preview: (
-      <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
-        Press
+      <div className="flex items-center gap-1.5">
+        <p className="text-xs">Press</p>
         <KbdGroup>
           <Kbd>⌘</Kbd>
           <Kbd>K</Kbd>
@@ -967,10 +965,10 @@ export const COMPONENT_PREVIEWS: ComponentPreview[] = [
           <TabsTrigger value="activity">Activity</TabsTrigger>
         </TabsList>
         <TabsContent value="overview">
-          <p className="px-1 text-xs text-muted-foreground">Overview panel</p>
+          <p className="px-1 text-xs">Overview panel</p>
         </TabsContent>
         <TabsContent value="activity">
-          <p className="px-1 text-xs text-muted-foreground">Activity panel</p>
+          <p className="px-1 text-xs">Activity panel</p>
         </TabsContent>
       </Tabs>
     ),

@@ -50,14 +50,17 @@ export function ComponentsPage() {
 
       <section className="grid gap-6 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
         {COMPONENT_PREVIEWS.map((item) => (
-          <div key={item.slug}>
+          <Link
+            key={item.slug}
+            to={`/designs/${design.id}/components/${item.slug}`}
+          >
             <DisplayCard className="overflow-hidden bg-secondary!">
-              <div className="flex w-full items-center justify-center px-6">
+              <div className="pointer-events-none flex w-full items-center justify-center px-6">
                 {item.preview}
               </div>
             </DisplayCard>
             <h2 className="mt-4 text-xl font-medium">{item.label}</h2>
-          </div>
+          </Link>
         ))}
       </section>
     </main>
