@@ -1,5 +1,6 @@
 import {
   ComponentDocLayout,
+  DocDialogPanel,
   DocExample,
   DocGroup,
   DocSection,
@@ -166,6 +167,52 @@ export function AlertDialogDoc({ design }: { design: Design }) {
                       </AlertDialogFooter>
                     </AlertDialogContent>
                   </AlertDialog>
+                </DocTile>
+              </div>
+            </DocGroup>
+
+            <DocGroup title="Open state">
+              <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                <DocTile label="Open">
+                  <DocDialogPanel className="p-4">
+                    <div className="space-y-1.5 text-center">
+                      <p className="text-base font-medium text-foreground">
+                        Save changes?
+                      </p>
+                      <p className="text-sm">
+                        Your edits will be visible to everyone.
+                      </p>
+                    </div>
+                    <div className="mt-4 flex justify-end gap-2">
+                      <Button size="sm" variant="outline">
+                        Cancel
+                      </Button>
+                      <Button size="sm">Save</Button>
+                    </div>
+                  </DocDialogPanel>
+                </DocTile>
+                <DocTile label="Open destructive">
+                  <DocDialogPanel className="p-4">
+                    <div className="flex flex-col items-center gap-2 text-center">
+                      <div className="flex size-10 items-center justify-center rounded-full bg-destructive/10 text-destructive">
+                        <Trash2 className="size-5" />
+                      </div>
+                      <p className="text-base font-medium text-foreground">
+                        Delete project?
+                      </p>
+                      <p className="text-sm">
+                        This permanently removes the project.
+                      </p>
+                    </div>
+                    <div className="mt-4 flex justify-end gap-2">
+                      <Button size="sm" variant="outline">
+                        Cancel
+                      </Button>
+                      <Button size="sm" variant="destructive">
+                        Delete
+                      </Button>
+                    </div>
+                  </DocDialogPanel>
                 </DocTile>
               </div>
             </DocGroup>

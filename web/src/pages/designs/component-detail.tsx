@@ -24,6 +24,32 @@ import { CalendarDoc } from "./component-docs/calendar"
 import { CardDoc } from "./component-docs/card"
 import { CarouselDoc } from "./component-docs/carousel"
 import { ChartDoc } from "./component-docs/chart"
+import { CheckboxDoc } from "./component-docs/checkbox"
+import { CollapsibleDoc } from "./component-docs/collapsible"
+import { ComboboxDoc } from "./component-docs/combobox"
+import { CommandDoc } from "./component-docs/command"
+import { ContextMenuDoc } from "./component-docs/context-menu"
+import { DialogDoc } from "./component-docs/dialog"
+import { DrawerDoc } from "./component-docs/drawer"
+import { DropdownMenuDoc } from "./component-docs/dropdown-menu"
+import { EmptyDoc } from "./component-docs/empty"
+import { FieldDoc } from "./component-docs/field"
+import { HoverCardDoc } from "./component-docs/hover-card"
+import { InputDoc } from "./component-docs/input"
+import { InputGroupDoc } from "./component-docs/input-group"
+import { InputOTPDoc } from "./component-docs/input-otp"
+import { ItemDoc } from "./component-docs/item"
+import { KbdDoc } from "./component-docs/kbd"
+import { LabelDoc } from "./component-docs/label"
+import { MenubarDoc } from "./component-docs/menubar"
+import { NativeSelectDoc } from "./component-docs/native-select"
+import { NavigationMenuDoc } from "./component-docs/navigation-menu"
+import { PaginationDoc } from "./component-docs/pagination"
+import { PopoverDoc } from "./component-docs/popover"
+import { ProgressDoc } from "./component-docs/progress"
+import { RadioGroupDoc } from "./component-docs/radio-group"
+import { ResizableDoc } from "./component-docs/resizable"
+import { ScrollAreaDoc } from "./component-docs/scroll-area"
 
 const DOCS: Record<string, (design: Design) => React.ReactNode> = {
   accordion: (design) => <AccordionDoc design={design} />,
@@ -39,6 +65,32 @@ const DOCS: Record<string, (design: Design) => React.ReactNode> = {
   card: (design) => <CardDoc design={design} />,
   carousel: (design) => <CarouselDoc design={design} />,
   chart: (design) => <ChartDoc design={design} />,
+  checkbox: (design) => <CheckboxDoc design={design} />,
+  collapsible: (design) => <CollapsibleDoc design={design} />,
+  combobox: (design) => <ComboboxDoc design={design} />,
+  command: (design) => <CommandDoc design={design} />,
+  "context-menu": (design) => <ContextMenuDoc design={design} />,
+  dialog: (design) => <DialogDoc design={design} />,
+  drawer: (design) => <DrawerDoc design={design} />,
+  "dropdown-menu": (design) => <DropdownMenuDoc design={design} />,
+  empty: (design) => <EmptyDoc design={design} />,
+  field: (design) => <FieldDoc design={design} />,
+  "hover-card": (design) => <HoverCardDoc design={design} />,
+  input: (design) => <InputDoc design={design} />,
+  "input-group": (design) => <InputGroupDoc design={design} />,
+  "input-otp": (design) => <InputOTPDoc design={design} />,
+  item: (design) => <ItemDoc design={design} />,
+  kbd: (design) => <KbdDoc design={design} />,
+  label: (design) => <LabelDoc design={design} />,
+  menubar: (design) => <MenubarDoc design={design} />,
+  "native-select": (design) => <NativeSelectDoc design={design} />,
+  "navigation-menu": (design) => <NavigationMenuDoc design={design} />,
+  pagination: (design) => <PaginationDoc design={design} />,
+  popover: (design) => <PopoverDoc design={design} />,
+  progress: (design) => <ProgressDoc design={design} />,
+  "radio-group": (design) => <RadioGroupDoc design={design} />,
+  resizable: (design) => <ResizableDoc design={design} />,
+  "scroll-area": (design) => <ScrollAreaDoc design={design} />,
 }
 
 export function ComponentDetailPage() {
