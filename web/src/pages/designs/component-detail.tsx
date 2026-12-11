@@ -11,10 +11,16 @@ import { useDesignStore } from "@/store/use-design"
 import type { Design } from "@/store/use-design"
 import { Construction } from "lucide-react"
 import { useParams } from "react-router"
+import { AccordionDoc } from "./component-docs/accordion"
+import { AlertDoc } from "./component-docs/alert"
+import { AlertDialogDoc } from "./component-docs/alert-dialog"
 import { ButtonDoc } from "./component-docs/button"
 import { ButtonGroupDoc } from "./component-docs/button-group"
 
 const DOCS: Record<string, (design: Design) => React.ReactNode> = {
+  accordion: (design) => <AccordionDoc design={design} />,
+  alert: (design) => <AlertDoc design={design} />,
+  "alert-dialog": (design) => <AlertDialogDoc design={design} />,
   button: (design) => <ButtonDoc design={design} />,
   "button-group": (design) => <ButtonGroupDoc design={design} />,
 }
