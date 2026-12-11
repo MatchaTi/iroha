@@ -8,9 +8,16 @@ import {
   EmptyTitle,
 } from "@/components/ui/empty"
 import { useDesignStore } from "@/store/use-design"
+import type { Design } from "@/store/use-design"
 import { Construction } from "lucide-react"
 import { useParams } from "react-router"
 import { ButtonDoc } from "./component-docs/button"
+import { ButtonGroupDoc } from "./component-docs/button-group"
+
+const DOCS: Record<string, (design: Design) => React.ReactNode> = {
+  button: (design) => <ButtonDoc design={design} />,
+  "button-group": (design) => <ButtonGroupDoc design={design} />,
+}
 
 export function ComponentDetailPage() {
   const { id, slug } = useParams<{ id: string; slug: string }>()
@@ -21,8 +28,10 @@ export function ComponentDetailPage() {
     return
   }
 
-  if (slug === "button") {
-    return <ButtonDoc design={design} />
+  const doc = slug ? DOCS[slug] : undefined
+
+  if (doc) {
+    return doc(design)
   }
 
   const item = COMPONENT_PREVIEWS.find((entry) => entry.slug === slug)
@@ -58,8 +67,7 @@ export function ComponentDetailPage() {
           </EmptyMedia>
           <EmptyTitle>Coming soon</EmptyTitle>
           <EmptyDescription>
-            {item.label} documentation is not ready yet. Button is the first
-            component being documented.
+            {item.label} documentation is not ready yet.
           </EmptyDescription>
         </EmptyHeader>
       </Empty>
