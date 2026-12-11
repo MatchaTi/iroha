@@ -911,6 +911,41 @@ export const COMPONENT_PREVIEWS: ComponentPreview[] = [
     ),
   },
   {
+    label: "Sidebar",
+    slug: "sidebar",
+    preview: (
+      <div className="flex h-36 w-44 overflow-hidden rounded-2xl border bg-sidebar text-sidebar-foreground shadow-sm">
+        <div className="flex w-28 flex-col gap-1 p-2">
+          <div className="flex items-center gap-2 px-1 pb-1">
+            <div className="flex size-6 items-center justify-center rounded-lg bg-primary text-[10px] font-medium text-primary-foreground">
+              I
+            </div>
+            <p className="text-xs font-medium text-sidebar-foreground">Iroha</p>
+          </div>
+          <div className="flex items-center gap-2 rounded-lg bg-sidebar-accent px-2 py-1 text-[10px] font-medium text-sidebar-accent-foreground">
+            <Search className="size-3" />
+            Search
+          </div>
+          <div className="flex items-center gap-2 px-2 py-1 text-[10px]">
+            <Bell className="size-3" />
+            Activity
+          </div>
+          <div className="mt-auto flex items-center gap-2 px-2 py-1 text-[10px]">
+            <div className="flex size-4 items-center justify-center rounded-full bg-muted text-[8px]">
+              AL
+            </div>
+            Ada
+          </div>
+        </div>
+        <div className="flex-1 space-y-1.5 border-l bg-background p-2">
+          <div className="h-2 w-3/4 rounded-full bg-muted" />
+          <div className="h-2 w-1/2 rounded-full bg-muted" />
+          <div className="mt-2 h-10 rounded-lg bg-muted" />
+        </div>
+      </div>
+    ),
+  },
+  {
     label: "Skeleton",
     slug: "skeleton",
     preview: (

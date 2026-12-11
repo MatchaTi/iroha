@@ -50,6 +50,21 @@ import { ProgressDoc } from "./component-docs/progress"
 import { RadioGroupDoc } from "./component-docs/radio-group"
 import { ResizableDoc } from "./component-docs/resizable"
 import { ScrollAreaDoc } from "./component-docs/scroll-area"
+import { SelectDoc } from "./component-docs/select"
+import { SeparatorDoc } from "./component-docs/separator"
+import { SheetDoc } from "./component-docs/sheet"
+import { SidebarDoc } from "./component-docs/sidebar"
+import { SkeletonDoc } from "./component-docs/skeleton"
+import { SliderDoc } from "./component-docs/slider"
+import { SpinnerDoc } from "./component-docs/spinner"
+import { SwitchDoc } from "./component-docs/switch"
+import { TableDoc } from "./component-docs/table"
+import { TabsDoc } from "./component-docs/tabs"
+import { TextareaDoc } from "./component-docs/textarea"
+import { ToastDoc } from "./component-docs/toast"
+import { ToggleDoc } from "./component-docs/toggle"
+import { ToggleGroupDoc } from "./component-docs/toggle-group"
+import { TooltipDoc } from "./component-docs/tooltip"
 
 const DOCS: Record<string, (design: Design) => React.ReactNode> = {
   accordion: (design) => <AccordionDoc design={design} />,
@@ -91,6 +106,21 @@ const DOCS: Record<string, (design: Design) => React.ReactNode> = {
   "radio-group": (design) => <RadioGroupDoc design={design} />,
   resizable: (design) => <ResizableDoc design={design} />,
   "scroll-area": (design) => <ScrollAreaDoc design={design} />,
+  select: (design) => <SelectDoc design={design} />,
+  separator: (design) => <SeparatorDoc design={design} />,
+  sheet: (design) => <SheetDoc design={design} />,
+  sidebar: (design) => <SidebarDoc design={design} />,
+  skeleton: (design) => <SkeletonDoc design={design} />,
+  slider: (design) => <SliderDoc design={design} />,
+  spinner: (design) => <SpinnerDoc design={design} />,
+  switch: (design) => <SwitchDoc design={design} />,
+  table: (design) => <TableDoc design={design} />,
+  tabs: (design) => <TabsDoc design={design} />,
+  textarea: (design) => <TextareaDoc design={design} />,
+  toast: (design) => <ToastDoc design={design} />,
+  toggle: (design) => <ToggleDoc design={design} />,
+  "toggle-group": (design) => <ToggleGroupDoc design={design} />,
+  tooltip: (design) => <TooltipDoc design={design} />,
 }
 
 export function ComponentDetailPage() {
