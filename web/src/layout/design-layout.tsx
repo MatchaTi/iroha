@@ -26,6 +26,7 @@ import {
   CaseSensitive,
   ChevronDown,
   Component,
+  Layers,
   List,
   Palette,
   Settings,
@@ -76,6 +77,12 @@ export function DesignLayout() {
       disabled: false,
     },
     {
+      label: "Elevation",
+      href: `/designs/${id}/elevation`,
+      icon: Layers,
+      disabled: false,
+    },
+    {
       label: "Preview",
       icon: Component,
       disabled: false,
@@ -103,39 +110,43 @@ export function DesignLayout() {
   ]
 
   return (
-    <div className="flex w-full">
-      <aside className="sticky top-0 hidden h-screen w-52 space-y-1 overflow-y-auto border-r bg-sidebar p-4 lg:block">
-        {NAV_ITEMS.map((item) => (
-          <ProjectNav
-            key={item.label}
-            label={item.label}
-            href={item.href}
-            icon={item.icon}
-            disabled={item.disabled}
-            subItems={item.subItems}
-            className={"justify-start"}
-          />
-        ))}
-      </aside>
-
-      <section className="min-w-0 flex-1">
-        <div className="sticky top-0 z-10 flex items-center justify-between border-b bg-sidebar/50 px-4 py-2 backdrop-blur lg:hidden">
-          <SidebarTrigger />
-          <NavDrawer items={NAV_ITEMS} />
-        </div>
-        <div>
-          <div className="sticky top-0 z-10 flex flex-wrap items-center gap-2 border-b bg-background px-6 py-4 lg:justify-end">
-            <ImportVariablesButton designId={id ?? ""} />
-            <ExtractVariablesButton designId={id ?? ""} />
-            <ExportFigmaButton designId={id ?? ""} />
-          </div>
-
-          <Outlet />
-        </div>
-      </section>
+    <div className="mx-auto max-w-[1440px] p-4 md:p-8 lg:px-40 lg:py-32">
+      <Outlet />
     </div>
   )
 }
+
+// <div className="flex w-full">
+//   <aside className="sticky top-0 hidden h-screen w-52 space-y-1 overflow-y-auto border-r bg-sidebar p-4 lg:block">
+//     {NAV_ITEMS.map((item) => (
+//       <ProjectNav
+//         key={item.label}
+//         label={item.label}
+//         href={item.href}
+//         icon={item.icon}
+//         disabled={item.disabled}
+//         subItems={item.subItems}
+//         className={"justify-start"}
+//       />
+//     ))}
+//   </aside>
+//
+//   <section className="min-w-0 flex-1">
+//     <div className="sticky top-0 z-10 flex items-center justify-between border-b bg-sidebar/50 px-4 py-2 backdrop-blur lg:hidden">
+//       <SidebarTrigger />
+//       <NavDrawer items={NAV_ITEMS} />
+//     </div>
+//     <div>
+//       <div className="sticky top-0 z-10 flex flex-wrap items-center gap-2 border-b bg-background px-6 py-4 lg:justify-end">
+//         <ImportVariablesButton designId={id ?? ""} />
+//         <ExtractVariablesButton designId={id ?? ""} />
+//         <ExportFigmaButton designId={id ?? ""} />
+//       </div>
+//
+//       <Outlet />
+//     </div>
+//   </section>
+// </div>
 
 type ProjectNavProps = {
   label: string

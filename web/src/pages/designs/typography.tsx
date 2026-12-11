@@ -11,7 +11,18 @@ import {
   DEFAULT_TYPOGRAPHY,
   type Typography,
 } from "@/store/use-design"
-import { useParams } from "react-router"
+import { Link, useParams } from "react-router"
+import { IrohaLogo } from "@/components/designs/iroha-logo"
+import {
+  Breadcrumb,
+  BreadcrumbItem,
+  BreadcrumbList,
+  BreadcrumbPage,
+  BreadcrumbSeparator,
+} from "@/components/ui/breadcrumb"
+import { DisplayCard } from "@/components/display/display-card"
+import { Separator } from "@/components/ui/separator"
+import { DisplayTypography } from "@/components/display/typography"
 
 export function TypographyPage() {
   const { id } = useParams<{ id: string }>()
@@ -37,7 +48,44 @@ export function TypographyPage() {
   }
 
   return (
-    <main className="space-y-6">
+    <main className="space-y-15">
+      <section className="space-y-8">
+        <div className="flex items-center gap-4">
+          <IrohaLogo className="size-16" />
+          <h1 className="text-2xl font-medium">{design?.name} Design System</h1>
+        </div>
+
+        <Breadcrumb>
+          <BreadcrumbList>
+            <BreadcrumbItem>
+              <Link to={`/designs/${design?.id}`}>{design?.name}</Link>
+            </BreadcrumbItem>
+            <BreadcrumbSeparator />
+            <BreadcrumbItem>
+              <Link to={`/designs/${design?.id}/foundation`}>Foundation</Link>
+            </BreadcrumbItem>
+            <BreadcrumbSeparator />
+            <BreadcrumbItem>
+              <BreadcrumbPage>Typography</BreadcrumbPage>
+            </BreadcrumbItem>
+          </BreadcrumbList>
+        </Breadcrumb>
+      </section>
+
+      <section className="space-y-20">
+        <DisplayCard className="mx-auto aspect-square size-80! bg-secondary!">
+          <DisplayTypography />
+        </DisplayCard>
+        <div className="space-y-2 text-center">
+          <h1 className="text-[40px] font-medium">Typography</h1>
+          <p className="mx-auto max-w-[500px]">
+            Your typography enhances readability, conveys hierarchy,
+            communicates key content, and reflects your brand or style.
+          </p>
+        </div>
+      </section>
+
+      <Separator />
       <div className="space-y-6">
         <section className="flex flex-wrap gap-2 border-b p-6">
           <Field className="flex-1">

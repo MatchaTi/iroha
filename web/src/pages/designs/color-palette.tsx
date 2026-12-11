@@ -26,7 +26,18 @@ import {
   type PalettePreset,
 } from "@/constants/color-palette-presets"
 import { useDesignStore, type ColorPalette } from "@/store/use-design"
-import { useParams } from "react-router"
+import { Link, useParams } from "react-router"
+import { IrohaLogo } from "@/components/designs/iroha-logo"
+import {
+  Breadcrumb,
+  BreadcrumbItem,
+  BreadcrumbList,
+  BreadcrumbPage,
+  BreadcrumbSeparator,
+} from "@/components/ui/breadcrumb"
+import { DisplayCard } from "@/components/display/display-card"
+import { DisplayColors } from "@/components/display/colors"
+import { Separator } from "@/components/ui/separator"
 
 export function ColorPalettePage() {
   const { id } = useParams<{ id: string }>()
@@ -56,14 +67,52 @@ export function ColorPalettePage() {
   )
 
   return (
-    <main className="space-y-6">
+    <main className="space-y-15">
+      <section className="space-y-8">
+        <div className="flex items-center gap-4">
+          <IrohaLogo className="size-16" />
+          <h1 className="text-2xl font-medium">{design?.name} Design System</h1>
+        </div>
+
+        <Breadcrumb>
+          <BreadcrumbList>
+            <BreadcrumbItem>
+              <Link to={`/designs/${design?.id}`}>{design?.name}</Link>
+            </BreadcrumbItem>
+            <BreadcrumbSeparator />
+            <BreadcrumbItem>
+              <Link to={`/designs/${design?.id}/foundation`}>Foundation</Link>
+            </BreadcrumbItem>
+            <BreadcrumbSeparator />
+            <BreadcrumbItem>
+              <BreadcrumbPage>Color Palette</BreadcrumbPage>
+            </BreadcrumbItem>
+          </BreadcrumbList>
+        </Breadcrumb>
+      </section>
+
+      <section className="space-y-20">
+        <DisplayCard className="mx-auto aspect-square size-80! bg-secondary!">
+          <DisplayColors />
+        </DisplayCard>
+        <div className="space-y-2 text-center">
+          <h1 className="text-[40px] font-medium">Color Palette</h1>
+          <p className="mx-auto max-w-[500px]">
+            Establish a brand's visual identity, enhance usability, and create a
+            cohesive experience across different products and platforms.
+          </p>
+        </div>
+      </section>
+
+      <Separator />
+
       <ColorPaletteModal />
       <Popover>
         <PopoverTrigger
           render={
             <Button
               variant="outline"
-              className="w-full justify-between rounded-none border-x-transparent px-6 py-8"
+              className="w-full justify-between rounded-none border-transparent px-6 py-8"
             >
               <span className="flex items-center gap-3">
                 <span className="grid aspect-square w-7 rotate-45 grid-cols-2 overflow-hidden rounded-full">
@@ -102,7 +151,7 @@ export function ColorPalettePage() {
         </PopoverContent>
       </Popover>
 
-      <div className="space-y-6 p-6">
+      <div className="space-y-6">
         <section className="space-y-4">
           <Label>Primary Color</Label>
           <div className="grid gap-6 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">

@@ -9,9 +9,11 @@ import { NewDesign } from "./pages/new-design"
 import { DesignThemeStyle } from "./components/designs/design-theme-style"
 import { TypographyPage } from "./pages/designs/typography"
 import { ShapePage } from "./pages/designs/shape"
+import { ElevationPage } from "./pages/designs/elevation"
 import { DashboardPreview } from "./pages/designs/dashboard"
 import { LandingPagePreview } from "./pages/designs/landing-page"
 import { AiChatPreview } from "./pages/designs/ai-chat"
+import { Foundation } from "./pages/foundation"
 
 export function App() {
   return (
@@ -25,6 +27,7 @@ export function App() {
 
           <Route element={<DesignLayout />}>
             <Route path="/designs/:id" element={<DesignDetails />} />
+            <Route path="/designs/:id/foundation" element={<Foundation />} />
             <Route
               path="/designs/:id/color-palette"
               element={<ColorPalettePage />}
@@ -34,6 +37,7 @@ export function App() {
               element={<TypographyPage />}
             />
             <Route path="/designs/:id/shape" element={<ShapePage />} />
+            <Route path="/designs/:id/elevation" element={<ElevationPage />} />
             <Route
               path="/designs/:id/dashboard"
               element={<DashboardPreview />}
@@ -42,10 +46,7 @@ export function App() {
               path="/designs/:id/landing-page"
               element={<LandingPagePreview />}
             />
-            <Route
-              path="/designs/:id/ai-chat"
-              element={<AiChatPreview />}
-            />
+            <Route path="/designs/:id/ai-chat" element={<AiChatPreview />} />
           </Route>
         </Route>
       </Routes>

@@ -136,6 +136,10 @@
         @apply text-sm bg-background text-foreground;
     }
 
+    p {
+        @apply text-muted-foreground;
+    }
+
     html {
         @apply font-sans;
     }
