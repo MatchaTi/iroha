@@ -56,26 +56,28 @@ export function DesignDetails() {
           </div>
         </Link>
 
-        <div className="flex aspect-square flex-col rounded-4xl bg-secondary p-4 lg:p-15">
-          <div className="grid flex-1 grid-cols-4 items-center justify-items-center gap-2">
-            <DisplayCard>
-              <Button size={"sm"}>Button</Button>
-            </DisplayCard>
-            <DisplayCard>
-              <Switch />
-            </DisplayCard>
-            <DisplayCard>
-              <Checkbox />
-            </DisplayCard>
-            <DisplayCard>
-              <Spinner />
-            </DisplayCard>
+        <Link to={`/designs/${id}/components`}>
+          <div className="flex aspect-square flex-col rounded-4xl bg-secondary p-4 lg:p-15">
+            <div className="grid flex-1 grid-cols-4 items-center justify-items-center gap-2">
+              <DisplayCard>
+                <Button size={"sm"}>Button</Button>
+              </DisplayCard>
+              <DisplayCard>
+                <Switch />
+              </DisplayCard>
+              <DisplayCard>
+                <Checkbox />
+              </DisplayCard>
+              <DisplayCard>
+                <Spinner />
+              </DisplayCard>
+            </div>
+            <div>
+              <h2 className="text-xl font-medium">Components</h2>
+              <p>Actions, menus, selections, input and more.</p>
+            </div>
           </div>
-          <div>
-            <h2 className="text-xl font-medium">Components</h2>
-            <p>Actions, menus, selections, input and more.</p>
-          </div>
-        </div>
+        </Link>
       </section>
     </main>
   )

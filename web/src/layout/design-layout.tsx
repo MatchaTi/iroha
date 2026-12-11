@@ -27,6 +27,7 @@ import {
   ChevronDown,
   Component,
   Layers,
+  LayoutGrid,
   List,
   Palette,
   Settings,
@@ -80,6 +81,12 @@ export function DesignLayout() {
       label: "Elevation",
       href: `/designs/${id}/elevation`,
       icon: Layers,
+      disabled: false,
+    },
+    {
+      label: "Components",
+      href: `/designs/${id}/components`,
+      icon: LayoutGrid,
       disabled: false,
     },
     {

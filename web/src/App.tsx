@@ -10,6 +10,7 @@ import { DesignThemeStyle } from "./components/designs/design-theme-style"
 import { TypographyPage } from "./pages/designs/typography"
 import { ShapePage } from "./pages/designs/shape"
 import { ElevationPage } from "./pages/designs/elevation"
+import { ComponentsPage } from "./pages/designs/components"
 import { DashboardPreview } from "./pages/designs/dashboard"
 import { LandingPagePreview } from "./pages/designs/landing-page"
 import { AiChatPreview } from "./pages/designs/ai-chat"
@@ -38,6 +39,10 @@ export function App() {
             />
             <Route path="/designs/:id/shape" element={<ShapePage />} />
             <Route path="/designs/:id/elevation" element={<ElevationPage />} />
+            <Route
+              path="/designs/:id/components"
+              element={<ComponentsPage />}
+            />
             <Route
               path="/designs/:id/dashboard"
               element={<DashboardPreview />}
