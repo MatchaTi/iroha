@@ -323,8 +323,10 @@ export const COMPONENT_PREVIEWS: ComponentPreview[] = [
     preview: (
       <div className="flex flex-wrap justify-center gap-2">
         <Badge>Badge</Badge>
-        <Badge variant="secondary">Secondary</Badge>
-        <Badge variant="outline">Outline</Badge>
+        <Badge variant="success">Success</Badge>
+        <Badge variant="info">Info</Badge>
+        <Badge variant="warning">Warning</Badge>
+        <Badge variant="error">Error</Badge>
       </div>
     ),
   },

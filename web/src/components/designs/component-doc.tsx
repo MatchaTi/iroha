@@ -19,6 +19,7 @@ export function ComponentDocLayout({
   title,
   description,
   preview,
+  previewClassName,
   children,
 }: {
   designId: string
@@ -27,6 +28,7 @@ export function ComponentDocLayout({
   title: string
   description: string
   preview: React.ReactNode
+  previewClassName?: string
   children: React.ReactNode
 }) {
   return (
@@ -56,7 +58,13 @@ export function ComponentDocLayout({
 
       <section className="space-y-6">
         <div className="flex justify-center">
-          <div className="flex size-40 items-center justify-center overflow-hidden rounded-4xl bg-secondary p-6 lg:size-48">
+          <div
+            className={cn(
+              "flex items-center justify-center overflow-hidden rounded-4xl bg-secondary p-6",
+              !previewClassName && "size-40 lg:size-48",
+              previewClassName
+            )}
+          >
             {preview}
           </div>
         </div>
