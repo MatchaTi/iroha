@@ -2,9 +2,9 @@
 
 > Create Design Systems Variables and Styles Quickly
 
-Token Generator is a Figma plugin that turns a structured design-system JSON export into a ready-to-use Figma foundation: color variables, paint styles, typography styles, corner variables, shadow styles, and token-driven component sets.
+Token Generator is a Figma plugin that turns the token bundle exported by the Iroha web app into a ready-to-use Figma library: native color variables, paint styles, typography styles, corner variables, shadow styles, token-driven component sets, and documentation generated from those components. The bundle contains tokens only — no images or SVG snapshots. The plugin reuses the real Button component instances in the documentation.
 
-It is built for the Iroha design-system workflow: define the system once in the web editor, export the project JSON, then generate the matching Figma library in one import.
+It is built for the Iroha design-system workflow: define the system once in the web editor, use **Export Figma Tokens**, then generate the matching Figma library in one import.
 
 ---
 
@@ -39,10 +39,11 @@ design system, design tokens, variables, styles, components, automation, json, f
 ### Description — plain text
 
 ```text
-Token Generator turns a design-system JSON export into a complete Figma foundation in one import. Instead of creating variables, styles, and components by hand, paste your project JSON and the plugin builds a structured, token-driven design system on the current Figma page.
+Token Generator turns an Iroha design system into a complete Figma library in one import. Instead of creating variables, styles, and components by hand, paste the exported token bundle and the plugin builds a structured, token-driven design system on the current Figma page, then generates the Button documentation from the native Button component set.
 
 WHAT YOU GET
-- Color variables and paint styles for every palette and shade
+- Button documentation generated from native Figma components, not shapes or screenshots
+- Color variables and paint styles for every palette token
 - Typography text styles with live previews
 - Corner radius variables and shadow effect styles
 - Tailwind v4 primitives: the full color palette (26 families × 11 shades + white/black) and the spacing scale as variables
@@ -55,9 +56,10 @@ WHAT YOU GET
 
 HOW IT WORKS
 1. Create or open a design-system project in Iroha.
-2. Export the project JSON, or copy it to the clipboard.
-3. Run Token Generator in Figma and paste the JSON.
-4. Click Import. The plugin builds the design system on the current page and closes.
+2. Open the project details page and click "Export Figma Tokens".
+3. The website copies the token bundle to the clipboard.
+4. Run Token Generator in Figma, paste the bundle or open the .json file.
+5. Click Import. The plugin builds the design system and the Button documentation from those tokens on the current page, then closes.
 
 WHO IT IS FOR
 Design system designers, product designers, and design engineers who want a consistent Figma library generated from a single source of truth.
@@ -66,19 +68,18 @@ GOOD TO KNOW
 - The plugin works offline and does not send your data anywhere.
 - It writes to the current page and does not delete existing content.
 - Missing fonts fall back to Inter so the import can continue.
-- Components are generated only when the matching design configuration exists in the JSON.
-
-Build once. Keep your tokens and components in sync.
+- The bundle contains tokens only. Documentation is generated inside Figma from the native component library, so no bitmaps or SVG snapshots are needed.
 ```
 
 ### Description — Markdown version
 
 ```markdown
-Token Generator turns a design-system JSON export into a complete Figma foundation in one import. Instead of creating variables, styles, and components by hand, paste your project JSON and the plugin builds a structured, token-driven design system on the current Figma page.
+Token Generator turns an Iroha design system into a complete Figma library in one import. Instead of creating variables, styles, and components by hand, paste the exported token bundle and the plugin builds a structured, token-driven design system on the current Figma page, then generates the Button documentation from the native Button component set.
 
 ## What you get
 
-- Color variables and paint styles for every palette and shade
+- Button documentation generated from native Figma components, not shapes or screenshots
+- Color variables and paint styles for every palette token
 - Typography text styles with live previews
 - Corner radius variables and shadow effect styles
 - Tailwind v4 primitives: the full color palette (26 families × 11 shades + white/black) and the spacing scale as variables
@@ -92,9 +93,10 @@ Token Generator turns a design-system JSON export into a complete Figma foundati
 ## How it works
 
 1. Create or open a design-system project in Iroha.
-2. Export the project JSON, or copy it to the clipboard.
-3. Run Token Generator in Figma and paste the JSON.
-4. Click Import. The plugin builds the design system on the current page and closes.
+2. Open the project details page and click **Export Figma Tokens**.
+3. The website copies the token bundle to the clipboard.
+4. Run Token Generator in Figma, paste the bundle or open the `.json` file.
+5. Click **Import**. The plugin builds the documentation and the design system from those tokens on the current page, then closes.
 
 ## Who it is for
 
@@ -105,37 +107,38 @@ Design system designers, product designers, and design engineers who want a cons
 - The plugin works offline and does not send your data anywhere.
 - It writes to the current page and does not delete existing content.
 - Missing fonts fall back to Inter so the import can continue.
-- Components are generated only when the matching design configuration exists in the JSON.
-
-Build once. Keep your tokens and components in sync.
+- The bundle contains tokens only. Documentation is generated inside Figma from the native component library, so no bitmaps or SVG snapshots are needed.
 ```
 
 ---
 
 ## Features
 
-- **One-import setup** — generate tokens and components from a single JSON payload.
+- **Native documentation** — the Button page is generated inside Figma from the real Button component instances: text stays text, buttons stay components, and icons stay SVG.
+- **One-import setup** — generate tokens, components, and documentation from a single JSON payload.
 - **Variables and styles** — creates real Figma variables, paint styles, text styles, and effect styles.
 - **Tailwind primitives** — imports the Tailwind v4 color palette and spacing scale as variables, ready to reference from your own components.
 - **Token-driven components** — colors, radius, padding, borders, and shadows come from the imported tokens.
 - **Typography binding** — component text layers use the generated Figma text styles.
 - **Component properties** — editable label text is exposed as component properties where supported.
-- **Structured canvas** — every part of the system is placed in its own labeled section frame.
+- **Structured canvas** — the Button documentation sits on the left and the native token/component library on the right.
+- **One small bundle** — tokens only; paste it, drop it, or open the `.json` file. The plugin generates the documentation.
 - **Offline by design** — the manifest declares no network access.
 
 ## What gets generated
 
 | Section | Output |
 | --- | --- |
-| Header | Project name and description |
-| Typography | Text styles plus a typography specimen frame |
-| Color Palette | `Colors` variable collection, paint styles, and palette showcase |
-| Tailwind Colors | `Tailwind Colors` variable collection (26 families × 11 shades + white/black) and swatch showcase |
-| Tailwind Spacing | `Tailwind Spacing` float variable collection (4px base scale) and bar showcase |
-| Corner | `Corner` float variable collection and radius showcase |
-| Shadow | Effect styles and shadow showcase |
-| Button | Component set for every variant × size combination |
-| Badge | Component set for every badge variant |
+| Documentation · Button | Button page generated from the native Button component set |
+| Library · Cover | Project name, description, palette strip, and system summary |
+| Library · Typography | Text styles plus a typography specimen frame |
+| Library · Color Palette | `Design Tokens` variable collection, paint styles, and palette showcase |
+| Library · Tailwind Colors | `Tailwind Colors` variable collection (26 families × 11 shades + white/black) and swatch showcase |
+| Library · Tailwind Spacing | `Tailwind Spacing` float variable collection (4px base scale) and bar showcase |
+| Library · Corner | `Corner` float variable collection and radius showcase |
+| Library · Shadow | Effect styles and shadow showcase |
+| Library · Button | Component set for every variant × size combination |
+| Library · Badge | Component set for every badge variant |
 | Components · Forms | Input, Textarea, Label, Checkbox, Radio Group, Switch, and Select |
 | Components · Display | Card, Alert, Avatar, Table, Progress, Skeleton, and Separator |
 | Components · Navigation | Breadcrumb, Pagination, Tabs, and Accordion |
@@ -144,6 +147,8 @@ Build once. Keep your tokens and components in sync.
 
 Component sets are generated from the imported tokens; components adapt to the design radius, typography, and shadow configuration.
 
+> The Button documentation reuses native Figma component instances. No screenshots or bitmaps are embedded in the JSON.
+
 ### Tailwind primitives
 
 - **Colors** — the complete Tailwind v4 default palette (slate, gray, zinc, neutral, stone, mauve, olive, mist, taupe, red … rose × 50–950, plus `white` and `black`), stored as color variables named `<family>/<shade>` and bound to the showcase swatches.
@@ -151,7 +156,7 @@ Component sets are generated from the imported tokens; components adapt to the d
 
 ### Component details
 
-- **Button** — variant and size combinations, label component property, link underline support.
+- **Button** — variant and size combinations matching the web (`h-8` / `h-9` / `h-10`, `px-3` / `px-4`, `rounded-4xl`), label component property, and documentation generated from the component instances.
 - **Badge** — per-variant colors, radius, padding, typography, and shadow.
 - **Input / Textarea** — default, focus, invalid, and disabled states, with editable Label and Helper text properties and boolean visibility toggles.
 - **Label** — default and disabled states.
@@ -170,122 +175,71 @@ Component sets are generated from the imported tokens; components adapt to the d
 ## Quick start
 
 1. Open your project in Iroha.
-2. Open the project details page and use **Copy design tokens** or **Export design tokens**.
-3. In Figma, run **Token Generator** from the plugins menu.
-4. Paste the JSON into the plugin window.
-5. Click **Import**.
+2. Click **Export Figma Tokens** on the project details page.
+3. The token bundle is copied to the clipboard.
+4. In Figma, run **Token Generator** from the plugins menu.
+5. Paste the JSON, drop the `.json` file into the plugin window, or click **Open .json**.
+6. Click **Import**.
 
-The plugin creates the design system on the current page and closes automatically.
+The plugin creates the Button documentation and the design system on the current page and closes automatically.
 
 > Tip: run the plugin in a new Figma file or on a dedicated design-system page. It adds content to the current page and does not remove existing layers.
 
 ## JSON input
 
-The plugin expects the project JSON exported by the Iroha web app.
+The plugin expects the token bundle exported by the Iroha web app: semantic tokens, typography, radius, and shadow configuration.
 
 ### Top-level schema
 
 | Key | Type | Required | Description |
 | --- | --- | --- | --- |
-| `name` | `string` | Yes | Project name, used in the header section |
-| `description` | `string` | No | Project description, shown in the header |
-| `templateColorPalette` | `"one" \| "two"` | No | Color showcase layout |
-| `templateTypography` | `"one" \| "two"` | No | Typography showcase layout |
-| `colorPalette` | `ColorPalette[]` | No | Color palettes and shades |
-| `typography` | `Typography[]` | No | Typography tokens |
-| `corner` | `Corner[]` | No | Corner radius tokens |
-| `shadow` | `Shadow[]` | No | Shadow tokens |
-| `designButton` | `object` | No | Button variants, sizes, and shared tokens |
-| `designInput` | `DesignInput[]` | No | Input states |
-| `designTextarea` | `DesignTextarea[]` | No | Textarea states |
-| `designBadge` | `DesignBadge[]` | No | Badge variants |
-| `designCheckbox` | `DesignCheckbox[]` | No | Checkbox states |
-| `designRadio` | `DesignRadio[]` | No | Radio states |
-| `designSwitch` | `DesignSwitch[]` | No | Switch states |
-| `designSlider` | `DesignSlider` | No | Slider geometry and colors |
-
-### Token reference format
-
-Color values use one of these forms:
-
-```text
-primary::500     // palette purpose + shade level
-transparent      // no fill
-#2563EB          // raw hex, used as-is
-```
-
-Other design values reference tokens by ID:
-
-```text
-cornerId       → id from corner[]
-shadowId       → id from shadow[] or "none"
-typographyId   → id from typography[]
-```
+| `format` | `"iroha-design-system"` | No | Identifier for the manifest format |
+| `version` | `3` | No | Schema version |
+| `name` | `string` | Yes | Project name used in the documentation and cover |
+| `description` | `string` | No | Project description shown in the documentation and cover |
+| `tokens` | `Record<string, { light: string; dark?: string }>` | Yes | Semantic color tokens with light (and optional dark) hex values |
+| `typography` | `{ sans, serif, mono }` | No | Font family per slot (`null` falls back to Inter) |
+| `radius` | `number \| null` | No | Base radius in rem; multiplied by 16 for Figma |
+| `shadow` | `ShadowConfig \| null` | No | Custom shadow color/opacity/offset/blur/spread |
+| `docs` | `{ generatedAt, pages[] }` | No | Legacy layout snapshot. The current web export does not emit it; the plugin generates the Button documentation from the component library instead. |
 
 ### Minimal example
 
-This example generates the foundation sections. Add the `design*` fields to generate component sets too.
-
 ```json
 {
+  "format": "iroha-design-system",
+  "version": 3,
   "name": "Acme Design System",
   "description": "Core tokens and components for Acme products.",
-  "templateColorPalette": "one",
-  "templateTypography": "one",
-  "colorPalette": [
-    {
-      "id": "palette-primary",
-      "name": "Primary",
-      "purpose": "primary",
-      "colors": [
-        { "level": "50", "hex": "#EFF6FF", "rgb": "rgb(239, 246, 255)" },
-        { "level": "500", "hex": "#3B82F6", "rgb": "rgb(59, 130, 246)" },
-        { "level": "900", "hex": "#1E3A8A", "rgb": "rgb(30, 58, 138)" }
-      ]
-    }
-  ],
-  "typography": [
-    {
-      "id": "type-label-large",
-      "name": "Label Large",
-      "purpose": "label",
-      "level": "large",
-      "fontFamily": "Inter Variable",
-      "fontSize": 14,
-      "fontWeight": "Medium",
-      "lineHeight": 20,
-      "letterSpacing": 0.1
-    }
-  ],
-  "corner": [
-    { "id": "corner-md", "name": "Medium", "radius": 8 }
-  ],
-  "shadow": [
-    {
-      "id": "shadow-sm",
-      "name": "Small",
-      "x": 0,
-      "y": 1,
-      "blur": 2,
-      "spread": 0,
-      "color": "rgba(0, 0, 0, 0.08)"
-    }
-  ]
+  "tokens": {
+    "background": { "light": "#ffffff" },
+    "foreground": { "light": "#0a0a0a", "dark": "#fafafa" },
+    "primary": { "light": "#2563eb" },
+    "primary-foreground": { "light": "#ffffff" }
+  },
+  "typography": { "sans": "Inter", "serif": null, "mono": null },
+  "radius": 0.625,
+  "shadow": {
+    "color": "#000000",
+    "opacity": 0.1,
+    "x": 0,
+    "y": 4,
+    "blur": 6,
+    "spread": -1
+  }
 }
 ```
 
 ## How tokens are applied
 
-- **Colors** — each shade gets a paint style. When variables are available, the paint style and component fills are bound to a `Colors` variable.
-- **Typography** — each typography token becomes a text style named `Purpose/Level · Name`, and component text layers are bound to it.
-- **Labels without a typography token** — Checkbox, Radio, and Switch use the first available style from `Label Large → Label Medium → Body Medium`.
-- **Input label and helper** — prefer `Label Large` and `Body Small`, falling back to the input typography token.
-- **Corner** — creates float variables plus a visual reference; component radius uses the resolved token value.
-- **Shadow** — creates effect styles and a visual reference; components apply the resolved shadow values.
+- **Colors** — every token becomes a color variable in the `Design Tokens` collection and a paint style bound to it. Component fills are bound to the matching variable.
+- **Typography** — the sans/serif/mono families drive the generated text styles and component text.
+- **Radius** — the base radius creates a `Corner` variable collection and scales `rounded-*` values.
+- **Shadow** — creates effect styles and applies the resolved values to components.
 
 ## Fonts
 
-Typography tokens may use variable-font family names such as `Inter Variable`, `Google Sans Flex Variable`, or `Source Code Pro Variable`.
+Typography may use variable-font family names such as `Inter Variable`, `Google Sans Flex Variable`, or `Source Code Pro Variable`.
 
 The plugin tries the original family, then common Figma family names without the `Variable` suffix. If no match is available, it falls back to **Inter Regular** so the import can continue.
 
@@ -294,7 +248,7 @@ For the best result, install the fonts used by your design system in Figma befor
 ## Privacy
 
 - The plugin declares `networkAccess.allowedDomains: ["none"]`.
-- Your JSON is processed locally inside Figma.
+- Your bundle is processed locally inside Figma.
 - No project data is uploaded or shared.
 
 ## Development
@@ -319,9 +273,9 @@ The Figma manifest loads `code.js`, so rebuild after editing `code.ts`.
 
 ```text
 token-importer/
-├── code.ts        # Plugin logic: tokens, styles, variables, components
+├── code.ts        # Plugin logic: tokens, styles, variables, components, documentation generator
 ├── code.js        # Compiled plugin entry point used by manifest.json
-├── ui.html        # Paste-JSON interface
+├── ui.html        # Paste / open-bundle interface
 ├── manifest.json  # Figma plugin manifest
 └── tsconfig.json  # TypeScript configuration
 ```
@@ -336,8 +290,10 @@ token-importer/
 
 | Problem | Solution |
 | --- | --- |
-| “Invalid JSON” in the plugin window | Validate the JSON and make sure the full project export was pasted |
-| No components were created | The JSON must include the matching `designButton`, `designInput`, `designBadge`, etc. |
+| “Invalid JSON” in the plugin window | Validate the bundle and make sure the full export was pasted or opened |
+| The clipboard is empty after exporting | Click **Export Figma Tokens** again, or use **Open .json** with the downloaded file |
+| No components were created | The bundle must contain `tokens`; component sets are generated from the token configuration |
+| Documentation differs from the website | Make sure you are importing the current token bundle. The documentation is generated from the Button component set, so re-import after changing tokens or button styles. |
 | A component label uses a different font | The token font was unavailable; install it in Figma or rely on the Inter fallback |
 | Nothing appears on the canvas | Check that the plugin is running on the intended page; content is added to the current page |
 | “Gagal: …” notification | Read the message, fix the referenced token or font, and run the plugin again |

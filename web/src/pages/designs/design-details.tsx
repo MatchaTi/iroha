@@ -1,5 +1,6 @@
 import { useDesignStore } from "@/store/use-design"
 import { IrohaLogo } from "@/components/designs/iroha-logo"
+import { ExportFigmaButton } from "@/components/designs/export-figma"
 import { Link, useParams } from "react-router"
 import { DisplayColors } from "@/components/display/colors"
 import { DisplayCard } from "@/components/display/display-card"
@@ -22,14 +23,17 @@ export function DesignDetails() {
 
   return (
     <main className="h-[calc(101dvh-10rem)] space-y-15">
-      <section className="space-y-4">
-        <IrohaLogo className="size-16" />
-        <div>
-          <h1 className="text-[40px] font-medium">
-            {design.name} Design System
-          </h1>
-          <p>{design.description}</p>
+      <section className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
+        <div className="space-y-4">
+          <IrohaLogo className="size-16" />
+          <div>
+            <h1 className="text-[40px] font-medium">
+              {design.name} Design System
+            </h1>
+            <p>{design.description}</p>
+          </div>
         </div>
+        <ExportFigmaButton designId={id ?? ""} />
       </section>
 
       <section className="grid gap-6 md:grid-cols-2">

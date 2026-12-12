@@ -133,6 +133,17 @@
     cursor: not-allowed;
     transform: none;
   }
+
+  button.secondary {
+    background: var(--card);
+    color: var(--foreground);
+    border: 1px solid var(--border);
+  }
+
+  .textarea-wrap.dragging textarea {
+    border-color: var(--ring);
+    background: var(--card);
+  }
 </style>
 </head>
 <body>
@@ -147,55 +158,140 @@
 </div>
   <div>
     <div class="title">Iroha Token Importer</div>
-    <div class="subtitle">Paste your project JSON to generate design system</div>
+    <div class="subtitle">Import the token bundle from Iroha — paste it or open the .json file</div>
   </div>
 </div>
 
 <div class="textarea-wrap">
-  <textarea id="t" placeholder="Paste tokens JSON here..."></textarea>
+  <textarea id="t" placeholder="Paste the token bundle JSON here, or drop the .json file…"></textarea>
 </div>
 
 <div class="footer">
   <span class="status" id="status">Waiting for input…</span>
+  <button id="fileButton" class="secondary" type="button">Open .json</button>
   <button id="b" disabled>Import</button>
 </div>
+<input id="fileInput" type="file" accept=".json,application/json" hidden />
 
 <script>
-  var textarea = document.getElementById("t");
-  var btn      = document.getElementById("b");
-  var status   = document.getElementById("status");
+  var textarea  = document.getElementById("t");
+  var wrap      = document.querySelector(".textarea-wrap");
+  var btn       = document.getElementById("b");
+  var status    = document.getElementById("status");
+  var fileBtn   = document.getElementById("fileButton");
+  var fileInput = document.getElementById("fileInput");
+  var filePayload = null;
 
-  textarea.addEventListener("input", function () {
+  function setStatus(text, kind) {
+    status.textContent = text;
+    status.className = "status" + (kind ? " " + kind : "");
+  }
+
+  function validateText() {
     var val = textarea.value.trim();
     if (!val) {
-      status.textContent = "Waiting for input…";
-      status.className = "status";
+      setStatus("Waiting for input…");
       btn.disabled = true;
       return;
     }
     try {
       JSON.parse(val);
-      status.textContent = "✓ Valid JSON — ready to import";
-      status.className = "status valid";
+      setStatus("✓ Valid JSON — ready to import", "valid");
       btn.disabled = false;
     } catch (e) {
-      status.textContent = "✗ Invalid JSON";
-      status.className = "status invalid";
+      setStatus("✗ Invalid JSON", "invalid");
       btn.disabled = true;
     }
+  }
+
+  function loadFile(file) {
+    if (!file) return;
+    var reader = new FileReader();
+    reader.onload = function () {
+      filePayload = String(reader.result || "");
+      try {
+        JSON.parse(filePayload);
+        setStatus(
+          "✓ " + file.name + " (" + (file.size / 1000000).toFixed(1) + " MB) — ready",
+          "valid"
+        );
+        btn.disabled = false;
+      } catch (e) {
+        filePayload = null;
+        setStatus("✗ Invalid JSON file", "invalid");
+        btn.disabled = true;
+      }
+    };
+    reader.readAsText(file);
+  }
+
+  textarea.addEventListener("input", function () {
+    filePayload = null;
+    validateText();
+  });
+
+  fileBtn.onclick = function () {
+    fileInput.click();
+  };
+
+  fileInput.onchange = function () {
+    loadFile(fileInput.files && fileInput.files[0]);
+  };
+
+  ["dragenter", "dragover"].forEach(function (name) {
+    document.addEventListener(name, function (event) {
+      event.preventDefault();
+      wrap.classList.add("dragging");
+    });
+  });
+
+  ["dragleave", "drop"].forEach(function (name) {
+    document.addEventListener(name, function (event) {
+      event.preventDefault();
+      wrap.classList.remove("dragging");
+    });
+  });
+
+  document.addEventListener("drop", function (event) {
+    var file = event.dataTransfer && event.dataTransfer.files[0];
+    if (file) loadFile(file);
   });
 
   btn.onclick = function () {
     try {
-      var data = JSON.parse(textarea.value);
+      var raw = filePayload != null ? filePayload : textarea.value;
+      JSON.parse(raw);
       btn.textContent = "Importing…";
       btn.disabled = true;
-      parent.postMessage({ pluginMessage: data }, "*");
+      sendBundle(raw);
     } catch (e) {
-      status.textContent = "✗ Invalid JSON";
-      status.className = "status invalid";
+      setStatus("✗ Invalid JSON", "invalid");
+      btn.disabled = false;
     }
   };
+
+  // Large bundles are sent in chunks so the plugin message stays below the
+  // host's message-size limits.
+  var CHUNK_SIZE = 500000;
+
+  function sendBundle(raw) {
+    if (raw.length <= CHUNK_SIZE) {
+      parent.postMessage({ pluginMessage: JSON.parse(raw) }, "*");
+      return;
+    }
+    var total = Math.ceil(raw.length / CHUNK_SIZE);
+    for (var i = 0; i < total; i++) {
+      parent.postMessage({
+        pluginMessage: {
+          __irohaChunk: {
+            index: i,
+            total: total,
+            data: raw.slice(i * CHUNK_SIZE, (i + 1) * CHUNK_SIZE),
+          },
+        },
+      }, "*");
+    }
+  }
 </script>
 
 </body>
