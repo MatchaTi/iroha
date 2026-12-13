@@ -32,6 +32,16 @@ export var LUCIDE_ICONS: Record<string, string> = {
   plus: "M 5 12 L 19 12 M 12 5 L 12 19",
   "arrow-right": "M 5 12 L 19 12 M 12 5 L 19 12 L 12 19",
   "arrow-up-right": "M 7 17 L 17 7 M 7 7 L 17 7 L 17 17",
+  info:
+    "M 22 12 A 10 10 0 1 1 2 12 A 10 10 0 1 1 22 12 " +
+    "M 12 16 L 12 12 M 12 8 L 12.01 8",
+  "circle-alert":
+    "M 22 12 A 10 10 0 1 1 2 12 A 10 10 0 1 1 22 12 " +
+    "M 12 8 L 12 12 M 12 16 L 12.01 16",
+  "triangle-alert":
+    "M 21.73 18 L 13.73 4 A 2 2 0 0 0 10.27 4 L 2.27 18 " +
+    "A 2 2 0 0 0 4 21 L 20 21 A 2 2 0 0 0 21.73 18 Z " +
+    "M 12 9 L 12 13 M 12 17 L 12.01 17",
   ellipsis:
     "M 13 12 A 1 1 0 1 1 11 12 A 1 1 0 1 1 13 12 " +
     "M 20 12 A 1 1 0 1 1 18 12 A 1 1 0 1 1 20 12 " +

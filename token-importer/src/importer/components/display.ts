@@ -87,43 +87,6 @@ export function createDisplayComponents(kit: UiKit) {
     return c;
   }
 
-  function buildAlertComponent(variant: string): ComponentNode {
-    var destructive = variant === "Destructive";
-    var c = makeComponent("Alert", "VERTICAL", 4, 16, 14);
-    c.resize(320, 80);
-    c.primaryAxisSizingMode = "AUTO";
-    c.counterAxisSizingMode = "FIXED";
-    c.counterAxisAlignItems = "MIN";
-    c.cornerRadius = rad(1.8);
-    c.fills = tokenPaint("card", varMap);
-    c.strokes = tokenPaint(destructive ? "destructive" : "border", varMap);
-    c.strokeWeight = 1;
-    c.strokeAlign = "INSIDE";
-    c.appendChild(
-      makeTokenText(
-        "Alert Title",
-        14,
-        uiMediumStyle,
-        destructive ? "destructive" : "card-foreground",
-        varMap,
-        "Title",
-        uiMediumFamily,
-      ),
-    );
-    c.appendChild(
-      makeTokenText(
-        "This is an alert description.",
-        13,
-        "Regular",
-        destructive ? "destructive" : "muted-foreground",
-        varMap,
-        "Description",
-        sansFamily,
-      ),
-    );
-    return c;
-  }
-
   function buildAvatarComponent(
     sizeName: string,
     px: number,
@@ -294,7 +257,6 @@ export function createDisplayComponents(kit: UiKit) {
   }
   return {
     buildCardComponent,
-    buildAlertComponent,
     buildAvatarComponent,
     buildTableComponent,
     buildProgressComponent,

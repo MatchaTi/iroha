@@ -12,7 +12,6 @@ export function buildDisplaySection(ctx: ImportContext): void {
   var addSetBlock = kit.addSetBlock;
   var {
     buildCardComponent,
-    buildAlertComponent,
     buildAvatarComponent,
     buildTableComponent,
     buildProgressComponent,
@@ -23,7 +22,7 @@ export function buildDisplaySection(ctx: ImportContext): void {
   var secDisplay = makeSectionFrame(
     "Components · Display",
     "Data Display",
-    "Cards, alerts, avatars, tables, progress, and placeholders",
+    "Cards, avatars, tables, progress, and placeholders",
   );
   var displayWrap = makeFrame("Components", "VERTICAL", 32);
   displayWrap.fills = [];
@@ -43,28 +42,6 @@ export function buildDisplaySection(ctx: ImportContext): void {
           name: "Size=Sm",
           build: function () {
             return buildCardComponent("Sm");
-          },
-        },
-      ],
-      2,
-    ),
-  );
-  addSetBlock(
-    displayWrap,
-    "Alert",
-    makeComponentSet(
-      "Alert",
-      [
-        {
-          name: "Variant=Default",
-          build: function () {
-            return buildAlertComponent("Default");
-          },
-        },
-        {
-          name: "Variant=Destructive",
-          build: function () {
-            return buildAlertComponent("Destructive");
           },
         },
       ],

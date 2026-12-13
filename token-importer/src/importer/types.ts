@@ -63,6 +63,8 @@ export interface ImportContext {
   btnCompMap: Record<string, ComponentNode>;
   accComps: ComponentNode[];
   accCompMap: Record<string, ComponentNode>;
+  altComps: ComponentNode[];
+  altCompMap: Record<string, ComponentNode>;
   docs: any[];
   /** Radius multiplier derived from the design's base radius. */
   rad: (factor: number) => number;

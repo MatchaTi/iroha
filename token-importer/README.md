@@ -114,14 +114,14 @@ Design system designers, product designers, and design engineers who want a cons
 
 ## Features
 
-- **Native documentation** — the Button page is generated inside Figma from the real Button component instances: text stays text, buttons stay components, and icons stay SVG.
+- **Native documentation** — component pages are generated inside Figma from the real component instances: text stays text, nested components stay components, and icons stay SVG.
 - **One-import setup** — generate tokens, components, and documentation from a single JSON payload.
 - **Variables and styles** — creates real Figma variables, paint styles, text styles, and effect styles.
 - **Tailwind primitives** — imports the Tailwind v4 color palette and spacing scale as variables, ready to reference from your own components.
 - **Token-driven components** — colors, radius, padding, borders, and shadows come from the imported tokens.
 - **Typography binding** — component text layers use the generated Figma text styles.
 - **Component properties** — editable label text is exposed as component properties where supported.
-- **Structured canvas** — the Button documentation sits on the left and the native token/component library on the right.
+- **Structured canvas** — the component documentation sits on the left and the native token/component library on the right.
 - **One small bundle** — tokens only; paste it, drop it, or open the `.json` file. The plugin generates the documentation.
 - **Offline by design** — the manifest declares no network access.
 
@@ -129,7 +129,7 @@ Design system designers, product designers, and design engineers who want a cons
 
 | Section                    | Output                                                                                            |
 | -------------------------- | ------------------------------------------------------------------------------------------------- |
-| Documentation · Button     | Button page generated from the native Button component set                                        |
+| Documentation · Components | Accordion, Alert, Button, and Button Group pages generated from native component instances        |
 | Library · Cover            | Project name, description, palette strip, and system summary                                      |
 | Library · Typography       | Text styles plus a typography specimen frame                                                      |
 | Library · Color Palette    | `Design Tokens` variable collection, paint styles, and palette showcase                           |
@@ -137,11 +137,13 @@ Design system designers, product designers, and design engineers who want a cons
 | Library · Tailwind Spacing | `Tailwind Spacing` float variable collection (4px base scale) and bar showcase                    |
 | Library · Corner           | `Corner` float variable collection and radius showcase                                            |
 | Library · Shadow           | Effect styles and shadow showcase                                                                 |
+| Library · Accordion        | Component set for state × content combinations                                                    |
+| Library · Alert            | Component set for variant × icon × content × action combinations                                  |
 | Library · Button           | Component set for every variant × size combination                                                |
 | Library · Badge            | Component set for every badge variant                                                             |
 | Components · Forms         | Input, Textarea, Label, Checkbox, Radio Group, Switch, and Select                                 |
-| Components · Display       | Card, Alert, Avatar, Table, Progress, Skeleton, and Separator                                     |
-| Components · Navigation    | Breadcrumb, Pagination, Tabs, and Accordion                                                       |
+| Components · Display       | Card, Avatar, Table, Progress, Skeleton, and Separator                                             |
+| Components · Navigation    | Breadcrumb, Pagination, and Tabs                                                                  |
 | Components · Overlays      | Dialog, Sheet, Dropdown Menu, Popover, Hover Card, and Tooltip                                    |
 | Components · Interactive   | Toggle, Slider, Scroll Area, and Calendar                                                         |
 
@@ -163,12 +165,14 @@ Component sets are generated from the imported tokens; components adapt to the d
 - **Checkbox** — unchecked, checked, indeterminate, and disabled states.
 - **Radio Group / Switch** — selected/unselected and on/off states, plus disabled.
 - **Select** — default, focus, invalid, and disabled states, with editable Label and Helper text properties and boolean visibility toggles.
-- **Card / Alert** — size and variant combinations with token-driven surfaces.
+- **Accordion** — collapsed/expanded states with title-only and title + description content, plus a documentation page.
+- **Alert** — default and destructive variants with optional icon, description, and inline action, plus a documentation page.
+- **Card** — size combinations with token-driven surfaces.
 - **Avatar** — small, default, and large sizes.
 - **Table** — default and striped variants.
 - **Progress / Slider** — value variants with token-driven track and range fills.
 - **Skeleton / Separator** — text, circle, and card skeletons; horizontal and vertical separators.
-- **Breadcrumb / Pagination / Tabs / Accordion** — default, collapsed, and open/closed states.
+- **Breadcrumb / Pagination / Tabs** — default, collapsed, and open/closed states.
 - **Dialog / Sheet / Dropdown Menu / Popover / Hover Card / Tooltip** — overlay surfaces and open states.
 - **Toggle / Scroll Area / Calendar** — variant and orientation combinations, plus a selected date state.
 
@@ -181,7 +185,7 @@ Component sets are generated from the imported tokens; components adapt to the d
 5. Paste the JSON, drop the `.json` file into the plugin window, or click **Open .json**.
 6. Click **Import**.
 
-The plugin creates the Button documentation and the design system on the current page and closes automatically.
+The plugin creates the component documentation and the design system on the current page and closes automatically.
 
 > Tip: run the plugin in a new Figma file or on a dedicated design-system page. It adds content to the current page and does not remove existing layers.
 

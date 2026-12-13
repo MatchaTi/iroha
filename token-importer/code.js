@@ -442,6 +442,9 @@
     plus: "M 5 12 L 19 12 M 12 5 L 12 19",
     "arrow-right": "M 5 12 L 19 12 M 12 5 L 19 12 L 12 19",
     "arrow-up-right": "M 7 17 L 17 7 M 7 7 L 17 7 L 17 17",
+    info: "M 22 12 A 10 10 0 1 1 2 12 A 10 10 0 1 1 22 12 " + "M 12 16 L 12 12 M 12 8 L 12.01 8",
+    "circle-alert": "M 22 12 A 10 10 0 1 1 2 12 A 10 10 0 1 1 22 12 " + "M 12 8 L 12 12 M 12 16 L 12.01 16",
+    "triangle-alert": "M 21.73 18 L 13.73 4 A 2 2 0 0 0 10.27 4 L 2.27 18 " + "A 2 2 0 0 0 4 21 L 20 21 A 2 2 0 0 0 21.73 18 Z " + "M 12 9 L 12 13 M 12 17 L 12.01 17",
     ellipsis: "M 13 12 A 1 1 0 1 1 11 12 A 1 1 0 1 1 13 12 " + "M 20 12 A 1 1 0 1 1 18 12 A 1 1 0 1 1 20 12 " + "M 6 12 A 1 1 0 1 1 4 12 A 1 1 0 1 1 6 12"
   };
   function scaleIconPath(data, factor) {
@@ -609,6 +612,181 @@
       var frameAccordion = makeSectionFrame("Accordion", "Accordion", "Expandable sections bound to the design tokens");
       frameAccordion.appendChild(set);
       ctx.root.appendChild(frameAccordion);
+    }
+    return { comps, map };
+  }
+
+  // src/importer/components/alert.ts
+  var ALERT_VARIANTS = ["Default", "Destructive"];
+  var ALERT_CONTENTS = ["Title", "Title + Description"];
+  var ALERT_ICONS = [false, true];
+  var ALERT_ACTIONS = [false, true];
+  function alertComponentKey(variant, icon, content, action) {
+    return variant + "|" + (icon ? "Icon" : "NoIcon") + "|" + content + "|" + (action ? "Action" : "NoAction");
+  }
+  function setNestedText(root, name, text) {
+    try {
+      var node = root.findOne(function(n) {
+        return n.type === "TEXT" && n.name === name;
+      });
+      if (node)
+        node.characters = text;
+    } catch (e) {}
+  }
+  function buildAlertSection(ctx) {
+    var varMap = ctx.varMap;
+    var sansFamily = ctx.sansFamily;
+    var sansMediumFamily = ctx.sansMediumFamily;
+    var sansMediumStyle = ctx.sansMediumStyle;
+    var comps = [];
+    var map = {};
+    var metas = [];
+    var actionComp = ctx.btnCompMap["Outline|Sm"] || null;
+    for (var vi = 0;vi < ALERT_VARIANTS.length; vi++) {
+      var variant = ALERT_VARIANTS[vi];
+      var destructive = variant === "Destructive";
+      for (var ii = 0;ii < ALERT_ICONS.length; ii++) {
+        var withIcon = ALERT_ICONS[ii];
+        for (var ai = 0;ai < ALERT_ACTIONS.length; ai++) {
+          var withAction = ALERT_ACTIONS[ai];
+          for (var ci = 0;ci < ALERT_CONTENTS.length; ci++) {
+            var content = ALERT_CONTENTS[ci];
+            var withDescription = content === "Title + Description";
+            var comp = figma.createComponent();
+            comp.name = "Variant=" + variant + ", Icon=" + (withIcon ? "True" : "False") + ", Content=" + content + ", Action=" + (withAction ? "Button" : "None");
+            comp.layoutMode = "VERTICAL";
+            comp.resize(320, 1);
+            comp.primaryAxisSizingMode = "AUTO";
+            comp.counterAxisSizingMode = "FIXED";
+            comp.counterAxisAlignItems = "MIN";
+            comp.itemSpacing = 0;
+            comp.paddingLeft = comp.paddingRight = 16;
+            comp.paddingTop = comp.paddingBottom = 12;
+            comp.cornerRadius = 16;
+            comp.fills = tokenPaint("card", varMap);
+            comp.strokes = tokenPaint("border", varMap);
+            comp.strokeWeight = 1;
+            comp.strokeAlign = "INSIDE";
+            var row = makeFrame("Content", "HORIZONTAL", 10);
+            row.primaryAxisSizingMode = "FIXED";
+            row.counterAxisSizingMode = "AUTO";
+            row.layoutAlign = "STRETCH";
+            row.counterAxisAlignItems = "MIN";
+            row.fills = [];
+            if (withIcon) {
+              var iconWrap = makeFrame("Icon", "HORIZONTAL", 0);
+              iconWrap.resize(16, 20);
+              iconWrap.primaryAxisSizingMode = "FIXED";
+              iconWrap.counterAxisSizingMode = "FIXED";
+              iconWrap.primaryAxisAlignItems = "CENTER";
+              iconWrap.counterAxisAlignItems = "CENTER";
+              iconWrap.fills = [];
+              var iconHex = tokenHex(destructive ? "destructive" : "card-foreground", destructive ? "#e7000b" : "#0a0a0a");
+              var glyphs = [
+                {
+                  name: "Icon / Info",
+                  icon: "info",
+                  visible: !destructive
+                },
+                {
+                  name: "Icon / Circle Alert",
+                  icon: "circle-alert",
+                  visible: destructive
+                },
+                {
+                  name: "Icon / Triangle Alert",
+                  icon: "triangle-alert",
+                  visible: false
+                }
+              ];
+              for (var gi = 0;gi < glyphs.length; gi++) {
+                var glyph = makeIcon(glyphs[gi].icon, iconHex, 16);
+                glyph.name = glyphs[gi].name;
+                glyph.visible = glyphs[gi].visible;
+                iconWrap.appendChild(glyph);
+              }
+              row.appendChild(iconWrap);
+            }
+            var textCol = makeFrame("Text", "VERTICAL", 2);
+            textCol.primaryAxisSizingMode = "AUTO";
+            textCol.counterAxisSizingMode = "FIXED";
+            textCol.layoutGrow = 1;
+            textCol.fills = [];
+            var title = makeTokenText("Alert Title", 14, sansMediumStyle, destructive ? "destructive" : "card-foreground", varMap, "Title", sansMediumFamily);
+            title.textAutoResize = "HEIGHT";
+            title.layoutAlign = "STRETCH";
+            title.lineHeight = { unit: "PIXELS", value: 20 };
+            textCol.appendChild(title);
+            if (withDescription) {
+              var description = makeTokenText("This is an alert description.", 14, "Regular", destructive ? "destructive" : "muted-foreground", varMap, "Description", sansFamily);
+              description.textAutoResize = "HEIGHT";
+              description.layoutAlign = "STRETCH";
+              description.lineHeight = { unit: "PIXELS", value: 20 };
+              if (destructive) {
+                setFadedFills(description, tokenPaint("destructive", varMap), 0.9);
+              }
+              textCol.appendChild(description);
+            }
+            row.appendChild(textCol);
+            if (withAction && actionComp) {
+              var action = actionComp.createInstance();
+              action.name = "Alert Action";
+              setNestedText(action, "Label", "Update");
+              row.appendChild(action);
+            }
+            comp.appendChild(row);
+            comps.push(comp);
+            metas.push({
+              comp,
+              col: vi * ALERT_CONTENTS.length + ci,
+              row: (withIcon ? 2 : 0) + (withAction ? 1 : 0)
+            });
+            map[alertComponentKey(variant, withIcon, content, withAction)] = comp;
+          }
+        }
+      }
+    }
+    if (comps.length) {
+      var set = figma.combineAsVariants(comps, figma.currentPage);
+      set.name = "Alert";
+      set.fills = [];
+      set.strokes = [{ type: "SOLID", color: { r: 0.6, g: 0.4, b: 1 } }];
+      set.strokeWeight = 2;
+      set.dashPattern = [8, 4];
+      set.strokeAlign = "INSIDE";
+      for (var ck = 0;ck < comps.length; ck++) {
+        comps[ck].primaryAxisSizingMode = "AUTO";
+        comps[ck].counterAxisSizingMode = "FIXED";
+      }
+      var pad = 32;
+      var gapX = 24;
+      var gapY = 24;
+      var cellW = 320;
+      var rows = ALERT_ICONS.length * ALERT_ACTIONS.length;
+      var rowHeights = [];
+      for (var r = 0;r < rows; r++)
+        rowHeights.push(0);
+      for (var mi = 0;mi < metas.length; mi++) {
+        if (metas[mi].comp.height > rowHeights[metas[mi].row]) {
+          rowHeights[metas[mi].row] = metas[mi].comp.height;
+        }
+      }
+      var rowY = [];
+      var cursorY = pad;
+      for (var r2 = 0;r2 < rows; r2++) {
+        rowY.push(cursorY);
+        cursorY += rowHeights[r2] + gapY;
+      }
+      for (var m2 = 0;m2 < metas.length; m2++) {
+        metas[m2].comp.x = pad + metas[m2].col * (cellW + gapX);
+        metas[m2].comp.y = rowY[metas[m2].row];
+      }
+      var setW = pad * 2 + cellW * ALERT_CONTENTS.length * 2 + gapX * (ALERT_CONTENTS.length * 2 - 1);
+      var setH = cursorY - gapY + pad;
+      set.resize(setW, setH);
+      var frameAlert = makeSectionFrame("Alert", "Alert", "Inline messages bound to the design tokens");
+      frameAlert.appendChild(set);
+      ctx.root.appendChild(frameAlert);
     }
     return { comps, map };
   }
@@ -1116,6 +1294,215 @@
       return page;
     }
     return buildAccordionDocsPage();
+  }
+
+  // src/importer/docs/alert-docs.ts
+  var ICON_LAYERS = {
+    info: "Icon / Info",
+    circle: "Icon / Circle Alert",
+    triangle: "Icon / Triangle Alert"
+  };
+  function createAlertDocsPage(kit) {
+    var varMap = kit.varMap;
+    if (!kit.altComps.length) {
+      var library = buildAlertSection(kit);
+      kit.altComps = library.comps;
+      kit.altCompMap = library.map;
+    }
+    function findAlertComponent(variant, icon, content, action) {
+      var mapped = kit.altCompMap[alertComponentKey(variant, icon, content, action)];
+      if (mapped)
+        return mapped;
+      for (var i = 0;i < kit.altComps.length; i++) {
+        var comp = kit.altComps[i];
+        if (comp.name.indexOf("Variant=" + variant) >= 0 && comp.name.indexOf("Icon=" + (icon ? "True" : "False")) >= 0 && comp.name.indexOf("Content=" + content) >= 0 && comp.name.indexOf("Action=" + (action ? "Button" : "None")) >= 0) {
+          return comp;
+        }
+      }
+      return null;
+    }
+    function setInstanceText(instance, name, text) {
+      try {
+        var node = instance.findOne(function(n) {
+          return n.type === "TEXT" && n.name === name;
+        });
+        if (node)
+          node.characters = text;
+      } catch (e) {}
+    }
+    function setInstanceGlyph(instance, glyph) {
+      if (glyph === false)
+        return;
+      var target = ICON_LAYERS[glyph];
+      for (var key in ICON_LAYERS) {
+        var layerName = ICON_LAYERS[key];
+        try {
+          var node = instance.findOne(function(n) {
+            return n.name === layerName;
+          });
+          if (node)
+            node.visible = layerName === target;
+        } catch (e) {}
+      }
+    }
+    function alert(width, config) {
+      var variant = config.variant || "Default";
+      var glyph = config.glyph === undefined ? "info" : config.glyph;
+      var withIcon = glyph !== false;
+      var hasDescription = config.description != null;
+      var content = hasDescription ? "Title + Description" : "Title";
+      var withAction = Boolean(config.action);
+      var wrap = makeFrame("Alert Wrap", "VERTICAL", 0);
+      wrap.resize(width, 1);
+      wrap.primaryAxisSizingMode = "AUTO";
+      wrap.counterAxisSizingMode = "FIXED";
+      wrap.fills = [];
+      var comp = findAlertComponent(variant, withIcon, content, withAction);
+      if (!comp)
+        return wrap;
+      var instance = comp.createInstance();
+      instance.name = "Alert · " + variant + " / " + (withIcon ? "Icon" : "No icon") + " / " + (hasDescription ? "Title + Description" : "Title") + (withAction ? " / Action" : "");
+      try {
+        instance.layoutAlign = "STRETCH";
+      } catch (e) {}
+      setInstanceText(instance, "Title", config.title);
+      if (hasDescription && config.description != null) {
+        setInstanceText(instance, "Description", config.description);
+      }
+      if (withAction) {
+        setInstanceText(instance, "Label", config.actionLabel || "Update");
+      }
+      setInstanceGlyph(instance, glyph);
+      wrap.appendChild(instance);
+      return wrap;
+    }
+    function docExample() {
+      var card = makeFrame("Example", "HORIZONTAL", 0, 48, 48);
+      stretchX(card);
+      card.primaryAxisAlignItems = "CENTER";
+      card.counterAxisAlignItems = "CENTER";
+      card.cornerRadius = 32;
+      card.fills = tokenPaint("secondary", varMap);
+      card.clipsContent = true;
+      var stack = makeFrame("Example Content", "VERTICAL", 16);
+      stack.resize(512, 1);
+      stack.primaryAxisSizingMode = "AUTO";
+      stack.counterAxisSizingMode = "FIXED";
+      stack.fills = [];
+      card.appendChild(stack);
+      stack.appendChild(alert(512, {
+        glyph: "info",
+        title: "Scheduled maintenance",
+        description: "Iroha will be read-only on Saturday from 02:00 to 04:00 UTC."
+      }));
+      stack.appendChild(alert(512, {
+        variant: "Destructive",
+        glyph: "circle",
+        title: "Payment failed",
+        description: "We could not charge your card ending in 4242.",
+        action: true,
+        actionLabel: "Retry"
+      }));
+      stack.appendChild(alert(512, {
+        glyph: "triangle",
+        title: "Storage almost full",
+        description: "You have used 92% of your plan's storage."
+      }));
+      return card;
+    }
+    function buildAlertDocsPage() {
+      var page = createDocPage(kit, {
+        breadcrumb: "Alert",
+        title: "Alerts",
+        description: "An alert highlights a message that needs the user's attention.",
+        preview: alert(144, {
+          glyph: "info",
+          title: "Heads up!",
+          description: "You can add components here."
+        })
+      });
+      page.appendChild(docSeparator(kit));
+      var tileSmall = 357.33;
+      var tileInnerSmall = tileSmall - 48;
+      var variants = docGrid([
+        docRow([
+          docTile(kit, "Default", alert(tileInnerSmall, {
+            glyph: "info",
+            title: "Information",
+            description: "Something worth knowing."
+          }), tileSmall),
+          docTile(kit, "Destructive", alert(tileInnerSmall, {
+            variant: "Destructive",
+            glyph: "circle",
+            title: "Something went wrong",
+            description: "Your changes could not be saved."
+          }), tileSmall)
+        ])
+      ]);
+      var contents = docGrid([
+        docRow([
+          docTile(kit, "Title only", alert(tileInnerSmall, {
+            glyph: false,
+            title: "Your trial ends soon"
+          }), tileSmall),
+          docTile(kit, "Title + description", alert(tileInnerSmall, {
+            glyph: false,
+            title: "Your trial ends soon",
+            description: "Upgrade to keep your projects active."
+          }), tileSmall),
+          docTile(kit, "Without icon", alert(tileInnerSmall, {
+            glyph: false,
+            title: "Your trial ends soon",
+            description: "Upgrade to keep your projects active."
+          }), tileSmall)
+        ])
+      ]);
+      var composition = docGrid([
+        docRow([
+          docTile(kit, "With icon", alert(tileInnerSmall, {
+            glyph: "triangle",
+            title: "Unsaved changes",
+            description: "Leaving now will discard them."
+          }), tileSmall),
+          docTile(kit, "With action", alert(tileInnerSmall, {
+            glyph: "info",
+            title: "Update available",
+            description: "A new version is ready to install.",
+            action: true,
+            actionLabel: "Update"
+          }), tileSmall)
+        ])
+      ]);
+      var overviewGroups = makeFrame("Groups", "VERTICAL", 48);
+      overviewGroups.fills = [];
+      stretchX(overviewGroups);
+      overviewGroups.appendChild(docGroup(kit, "Variants", variants));
+      overviewGroups.appendChild(docGroup(kit, "Content", contents));
+      overviewGroups.appendChild(docGroup(kit, "Composition", composition));
+      page.appendChild(docSection(kit, "Overview", null, [overviewGroups]));
+      page.appendChild(docSeparator(kit));
+      page.appendChild(docSection(kit, "Example", null, [docExample()]));
+      page.appendChild(docSeparator(kit));
+      var specs = makeFrame("Specs", "VERTICAL", 0);
+      stretchX(specs);
+      specs.fills = [];
+      specs.appendChild(docSeparator(kit));
+      var specRows = [
+        { label: "Variants", values: ["Default", "Destructive"] },
+        { label: "Content", values: ["Title", "Title + Description"] },
+        { label: "Icon", values: ["True", "False"] },
+        { label: "Action", values: ["None", "Button action"] },
+        { label: "State", values: ["Static (non-dismissible)"] }
+      ];
+      for (var sri = 0;sri < specRows.length; sri++) {
+        specs.appendChild(docSpecRow(kit, specRows[sri].label, specRows[sri].values));
+        specs.appendChild(docSeparator(kit));
+      }
+      page.appendChild(docSection(kit, "Specs", null, [specs]));
+      applyDocLineHeights(page);
+      return page;
+    }
+    return buildAlertDocsPage();
   }
 
   // src/lib/shadows.ts
@@ -2312,22 +2699,6 @@
       c.appendChild(footer);
       return c;
     }
-    function buildAlertComponent(variant) {
-      var destructive = variant === "Destructive";
-      var c = makeComponent("Alert", "VERTICAL", 4, 16, 14);
-      c.resize(320, 80);
-      c.primaryAxisSizingMode = "AUTO";
-      c.counterAxisSizingMode = "FIXED";
-      c.counterAxisAlignItems = "MIN";
-      c.cornerRadius = rad(1.8);
-      c.fills = tokenPaint("card", varMap);
-      c.strokes = tokenPaint(destructive ? "destructive" : "border", varMap);
-      c.strokeWeight = 1;
-      c.strokeAlign = "INSIDE";
-      c.appendChild(makeTokenText("Alert Title", 14, uiMediumStyle, destructive ? "destructive" : "card-foreground", varMap, "Title", uiMediumFamily));
-      c.appendChild(makeTokenText("This is an alert description.", 13, "Regular", destructive ? "destructive" : "muted-foreground", varMap, "Description", sansFamily));
-      return c;
-    }
     function buildAvatarComponent(sizeName, px, fontSize) {
       var c = makeComponent("Avatar", "HORIZONTAL", 0);
       c.resize(px, px);
@@ -2442,7 +2813,6 @@
     }
     return {
       buildCardComponent,
-      buildAlertComponent,
       buildAvatarComponent,
       buildTableComponent,
       buildProgressComponent,
@@ -2535,14 +2905,13 @@
     var addSetBlock = kit.addSetBlock;
     var {
       buildCardComponent,
-      buildAlertComponent,
       buildAvatarComponent,
       buildTableComponent,
       buildProgressComponent,
       buildSkeletonComponent,
       buildSeparatorComponent
     } = createDisplayComponents(kit);
-    var secDisplay = makeSectionFrame("Components · Display", "Data Display", "Cards, alerts, avatars, tables, progress, and placeholders");
+    var secDisplay = makeSectionFrame("Components · Display", "Data Display", "Cards, avatars, tables, progress, and placeholders");
     var displayWrap = makeFrame("Components", "VERTICAL", 32);
     displayWrap.fills = [];
     addSetBlock(displayWrap, "Card", makeComponentSet("Card", [
@@ -2556,20 +2925,6 @@
         name: "Size=Sm",
         build: function() {
           return buildCardComponent("Sm");
-        }
-      }
-    ], 2));
-    addSetBlock(displayWrap, "Alert", makeComponentSet("Alert", [
-      {
-        name: "Variant=Default",
-        build: function() {
-          return buildAlertComponent("Default");
-        }
-      },
-      {
-        name: "Variant=Destructive",
-        build: function() {
-          return buildAlertComponent("Destructive");
         }
       }
     ], 2));
@@ -4764,6 +5119,8 @@
       btnCompMap: {},
       accComps: [],
       accCompMap: {},
+      altComps: [],
+      altCompMap: {},
       docs,
       rad: function(factor) {
         return Math.max(0, Math.round(radiusPx * factor));
@@ -4782,6 +5139,19 @@
     var buttonLibrary = buildButtonSection(ctx);
     ctx.btnComps = buttonLibrary.comps;
     ctx.btnCompMap = buttonLibrary.map;
+    var alertLibrary = buildAlertSection(ctx);
+    ctx.altComps = alertLibrary.comps;
+    ctx.altCompMap = alertLibrary.map;
+    var rootKids = ctx.root.children;
+    var buttonSectionIndex = -1;
+    for (var rki = 0;rki < rootKids.length; rki++) {
+      if (rootKids[rki].name === "Button")
+        buttonSectionIndex = rki;
+    }
+    if (buttonSectionIndex >= 0) {
+      var alertSection = rootKids[rootKids.length - 1];
+      ctx.root.insertChild(buttonSectionIndex, alertSection);
+    }
     buildBadgeSection(ctx);
     buildFormsSection(ctx);
     buildDisplaySection(ctx);
@@ -4799,9 +5169,13 @@
       figma.currentPage.appendChild(accordionDocs);
       accordionDocs.x = 0;
       accordionDocs.y = 0;
+      var alertDocs = createAlertDocsPage(docsKit);
+      figma.currentPage.appendChild(alertDocs);
+      alertDocs.x = accordionDocs.width + 160;
+      alertDocs.y = 0;
       buttonDocs = createButtonDocsPage(docsKit);
       figma.currentPage.appendChild(buttonDocs);
-      buttonDocs.x = accordionDocs.width + 160;
+      buttonDocs.x = alertDocs.x + alertDocs.width + 160;
       buttonDocs.y = 0;
       var buttonGroupDocs = createButtonGroupDocsPage(docsKit);
       figma.currentPage.appendChild(buttonGroupDocs);

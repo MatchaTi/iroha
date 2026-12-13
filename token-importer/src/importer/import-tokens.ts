@@ -12,7 +12,9 @@ import { loadFigmaFont } from "../lib/text";
 import { buildBadgeSection } from "./components/badge";
 import { buildButtonSection } from "./components/button";
 import { buildAccordionSection } from "./components/accordion";
+import { buildAlertSection } from "./components/alert";
 import { createAccordionDocsPage } from "./docs/accordion-docs";
+import { createAlertDocsPage } from "./docs/alert-docs";
 import { createButtonDocsPage } from "./docs/button-docs";
 import { createButtonGroupDocsPage } from "./docs/button-group-docs";
 import { createSnapshotGallery } from "./docs/snapshot-gallery";
@@ -167,6 +169,8 @@ export async function importTokens(t: TokenBundle): Promise<void> {
     btnCompMap: {},
     accComps: [],
     accCompMap: {},
+    altComps: [],
+    altCompMap: {},
     docs: docs,
     rad: function (factor: number) {
       return Math.max(0, Math.round(radiusPx * factor));
@@ -187,6 +191,19 @@ export async function importTokens(t: TokenBundle): Promise<void> {
   var buttonLibrary = buildButtonSection(ctx);
   ctx.btnComps = buttonLibrary.comps;
   ctx.btnCompMap = buttonLibrary.map;
+  var alertLibrary = buildAlertSection(ctx);
+  ctx.altComps = alertLibrary.comps;
+  ctx.altCompMap = alertLibrary.map;
+  // Keep the library alphabetical: place Alert before Button.
+  var rootKids = ctx.root.children;
+  var buttonSectionIndex = -1;
+  for (var rki = 0; rki < rootKids.length; rki++) {
+    if (rootKids[rki].name === "Button") buttonSectionIndex = rki;
+  }
+  if (buttonSectionIndex >= 0) {
+    var alertSection = rootKids[rootKids.length - 1] as FrameNode;
+    ctx.root.insertChild(buttonSectionIndex, alertSection);
+  }
   buildBadgeSection(ctx);
 
   buildFormsSection(ctx);
@@ -213,9 +230,14 @@ export async function importTokens(t: TokenBundle): Promise<void> {
     accordionDocs.x = 0;
     accordionDocs.y = 0;
 
+    var alertDocs = createAlertDocsPage(docsKit);
+    figma.currentPage.appendChild(alertDocs);
+    alertDocs.x = accordionDocs.width + 160;
+    alertDocs.y = 0;
+
     buttonDocs = createButtonDocsPage(docsKit);
     figma.currentPage.appendChild(buttonDocs);
-    buttonDocs.x = accordionDocs.width + 160;
+    buttonDocs.x = alertDocs.x + alertDocs.width + 160;
     buttonDocs.y = 0;
 
     var buttonGroupDocs = createButtonGroupDocsPage(docsKit);
