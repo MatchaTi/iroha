@@ -14,13 +14,12 @@ export function buildNavigationSection(ctx: ImportContext): void {
     buildBreadcrumbComponent,
     buildPaginationComponent,
     buildTabsComponent,
-    buildAccordionComponent,
   } = createNavigationComponents(kit);
   // ── Section: Navigation ──
   var secNav = makeSectionFrame(
     "Components · Navigation",
     "Navigation & Disclosure",
-    "Breadcrumbs, pagination, tabs, and accordions",
+    "Breadcrumbs, pagination, and tabs",
   );
   var navWrap = makeFrame("Components", "VERTICAL", 32);
   navWrap.fills = [];
@@ -84,28 +83,6 @@ export function buildNavigationSection(ctx: ImportContext): void {
           name: "Variant=Line",
           build: function () {
             return buildTabsComponent("Line");
-          },
-        },
-      ],
-      2,
-    ),
-  );
-  addSetBlock(
-    navWrap,
-    "Accordion",
-    makeComponentSet(
-      "Accordion",
-      [
-        {
-          name: "State=Closed",
-          build: function () {
-            return buildAccordionComponent(false);
-          },
-        },
-        {
-          name: "State=Open",
-          build: function () {
-            return buildAccordionComponent(true);
           },
         },
       ],

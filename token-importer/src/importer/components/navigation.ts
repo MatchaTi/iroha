@@ -4,7 +4,6 @@ import { tokenPaint, tokenHex } from "../../lib/color";
 import { makeComponent } from "../../lib/components";
 import { makeIcon } from "../../lib/icons";
 import { makeFrame } from "../../lib/nodes";
-import { makeBox } from "../../lib/shapes";
 
 import { makeTokenText } from "../../lib/text";
 import type { UiKit } from "../ui-kit";
@@ -183,77 +182,9 @@ export function createNavigationComponents(kit: UiKit) {
     return c;
   }
 
-  function buildAccordionComponent(open: boolean): ComponentNode {
-    var c = makeComponent("Accordion", "VERTICAL", 0);
-    c.resize(320, open ? 140 : 52);
-    c.primaryAxisSizingMode = "AUTO";
-    c.counterAxisSizingMode = "FIXED";
-    c.counterAxisAlignItems = "MIN";
-    c.cornerRadius = rad(1.8);
-    c.fills = tokenPaint("card", varMap);
-    c.strokes = tokenPaint("border", varMap);
-    c.strokeWeight = 1;
-    c.strokeAlign = "INSIDE";
-    c.clipsContent = true;
-
-    var trigger = makeFrame("Trigger", "HORIZONTAL", 8);
-    trigger.paddingLeft = trigger.paddingRight = 16;
-    trigger.paddingTop = trigger.paddingBottom = 14;
-    trigger.resize(320, 48);
-    trigger.primaryAxisSizingMode = "FIXED";
-    trigger.counterAxisSizingMode = "AUTO";
-    trigger.counterAxisAlignItems = "CENTER";
-    var title = makeTokenText(
-      "Is it accessible?",
-      14,
-      uiMediumStyle,
-      "foreground",
-      varMap,
-      "Title",
-      uiMediumFamily,
-    );
-    title.layoutGrow = 1;
-    trigger.appendChild(title);
-    trigger.appendChild(
-      makeIcon(
-        open ? "chevron-up" : "chevron-down",
-        tokenHex("muted-foreground", "#737373"),
-        16,
-      ),
-    );
-    c.appendChild(trigger);
-
-    if (open) {
-      var divider = makeBox("Divider", 320, 1, tokenPaint("border", varMap));
-      divider.layoutAlign = "STRETCH";
-      c.appendChild(divider);
-      var content = makeFrame("Content", "VERTICAL", 0);
-      content.paddingLeft = content.paddingRight = 16;
-      content.paddingTop = 12;
-      content.paddingBottom = 16;
-      content.resize(320, 1);
-      content.primaryAxisSizingMode = "AUTO";
-      content.counterAxisSizingMode = "FIXED";
-      var body = makeTokenText(
-        "Yes. It adheres to the WAI-ARIA design pattern.",
-        13,
-        "Regular",
-        "muted-foreground",
-        varMap,
-        "Body",
-        sansFamily,
-      );
-      body.textAutoResize = "HEIGHT";
-      body.resize(288, 20);
-      content.appendChild(body);
-      c.appendChild(content);
-    }
-    return c;
-  }
   return {
     buildBreadcrumbComponent,
     buildPaginationComponent,
     buildTabsComponent,
-    buildAccordionComponent,
   };
 }

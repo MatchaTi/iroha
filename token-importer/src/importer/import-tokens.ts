@@ -11,6 +11,8 @@ import { makeFrame } from "../lib/nodes";
 import { loadFigmaFont } from "../lib/text";
 import { buildBadgeSection } from "./components/badge";
 import { buildButtonSection } from "./components/button";
+import { buildAccordionSection } from "./components/accordion";
+import { createAccordionDocsPage } from "./docs/accordion-docs";
 import { createButtonDocsPage } from "./docs/button-docs";
 import { createButtonGroupDocsPage } from "./docs/button-group-docs";
 import { createSnapshotGallery } from "./docs/snapshot-gallery";
@@ -163,6 +165,8 @@ export async function importTokens(t: TokenBundle): Promise<void> {
     uiMediumStyle: uiMediumStyle,
     btnComps: [],
     btnCompMap: {},
+    accComps: [],
+    accCompMap: {},
     docs: docs,
     rad: function (factor: number) {
       return Math.max(0, Math.round(radiusPx * factor));
@@ -177,6 +181,9 @@ export async function importTokens(t: TokenBundle): Promise<void> {
   buildTailwindColorsSection(ctx);
   buildTailwindSpacingSection(ctx);
 
+  var accordionLibrary = buildAccordionSection(ctx);
+  ctx.accComps = accordionLibrary.comps;
+  ctx.accCompMap = accordionLibrary.map;
   var buttonLibrary = buildButtonSection(ctx);
   ctx.btnComps = buttonLibrary.comps;
   ctx.btnCompMap = buttonLibrary.map;
@@ -200,14 +207,20 @@ export async function importTokens(t: TokenBundle): Promise<void> {
     // Token-only bundles: generate the component documentation from the native
     // component library instead of a DOM snapshot.
     var docsKit = createUiKit(ctx);
+
+    var accordionDocs = createAccordionDocsPage(docsKit);
+    figma.currentPage.appendChild(accordionDocs);
+    accordionDocs.x = 0;
+    accordionDocs.y = 0;
+
     buttonDocs = createButtonDocsPage(docsKit);
     figma.currentPage.appendChild(buttonDocs);
-    buttonDocs.x = 0;
+    buttonDocs.x = accordionDocs.width + 160;
     buttonDocs.y = 0;
 
     var buttonGroupDocs = createButtonGroupDocsPage(docsKit);
     figma.currentPage.appendChild(buttonGroupDocs);
-    buttonGroupDocs.x = buttonDocs.width + 160;
+    buttonGroupDocs.x = buttonDocs.x + buttonDocs.width + 160;
     buttonGroupDocs.y = 0;
 
     root.name = projectName + " · Library";

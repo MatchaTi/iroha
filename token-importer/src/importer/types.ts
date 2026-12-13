@@ -61,6 +61,8 @@ export interface ImportContext {
   uiMediumStyle: string;
   btnComps: ComponentNode[];
   btnCompMap: Record<string, ComponentNode>;
+  accComps: ComponentNode[];
+  accCompMap: Record<string, ComponentNode>;
   docs: any[];
   /** Radius multiplier derived from the design's base radius. */
   rad: (factor: number) => number;

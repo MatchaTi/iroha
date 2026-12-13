@@ -421,34 +421,6 @@
     return { comps: btnComps, map: btnCompMap };
   }
 
-  // src/lib/shadows.ts
-  function makeShadows(config, factor) {
-    if (!config)
-      return [];
-    var color = parseColor(config.color || "#000000");
-    color.a = typeof config.opacity === "number" ? config.opacity : 0.1;
-    var base = {
-      x: typeof config.x === "number" ? config.x : 0,
-      y: typeof config.y === "number" ? config.y : 4,
-      blur: typeof config.blur === "number" ? config.blur : 6,
-      spread: typeof config.spread === "number" ? config.spread : -1
-    };
-    return [
-      {
-        type: "DROP_SHADOW",
-        color,
-        offset: {
-          x: Math.round(base.x * factor),
-          y: Math.round(base.y * factor)
-        },
-        radius: Math.max(Math.round(base.blur * factor), 0),
-        spread: Math.round(base.spread * factor),
-        visible: true,
-        blendMode: "NORMAL"
-      }
-    ];
-  }
-
   // src/lib/icons.ts
   function makeGlyph(name, data, hex, size) {
     var v = figma.createVector();
@@ -514,115 +486,131 @@
     return node;
   }
 
-  // src/importer/docs/button-elements.ts
-  function createButtonElements(kit) {
-    var varMap = kit.varMap;
-    var radiusPx = kit.radiusPx;
-    var btnComps = kit.btnComps;
-    var btnCompMap = kit.btnCompMap;
-    function findButtonComponent(variant, size) {
-      var mapped = btnCompMap[variant + "|" + size];
-      if (mapped)
-        return mapped;
-      for (var bi = 0;bi < btnComps.length; bi++) {
-        var comp = btnComps[bi];
-        if (comp.name.indexOf("Variant=" + variant + ",") === 0 && comp.name.indexOf("Size=" + size) >= 0) {
-          return comp;
+  // src/importer/components/accordion.ts
+  var ACCORDION_STATES = ["Collapsed", "Expanded"];
+  var ACCORDION_CONTENTS = ["Title", "Title + Description"];
+  function buildAccordionSection(ctx) {
+    var varMap = ctx.varMap;
+    var sansFamily = ctx.sansFamily;
+    var sansMediumFamily = ctx.sansMediumFamily;
+    var sansMediumStyle = ctx.sansMediumStyle;
+    var comps = [];
+    var map = {};
+    for (var si = 0;si < ACCORDION_STATES.length; si++) {
+      var state = ACCORDION_STATES[si];
+      for (var ci = 0;ci < ACCORDION_CONTENTS.length; ci++) {
+        var content = ACCORDION_CONTENTS[ci];
+        var withDescription = content === "Title + Description";
+        var comp = figma.createComponent();
+        comp.name = "State=" + state + ", Content=" + content;
+        comp.layoutMode = "VERTICAL";
+        comp.resize(320, 1);
+        comp.primaryAxisSizingMode = "AUTO";
+        comp.counterAxisSizingMode = "FIXED";
+        comp.itemSpacing = 0;
+        comp.paddingLeft = comp.paddingRight = 0;
+        comp.paddingTop = comp.paddingBottom = 0;
+        comp.fills = [];
+        comp.clipsContent = true;
+        comp.strokes = tokenPaint("border", varMap);
+        comp.strokeWeight = 1;
+        comp.strokeAlign = "INSIDE";
+        comp.strokeTopWeight = 0;
+        comp.strokeRightWeight = 0;
+        comp.strokeBottomWeight = 1;
+        comp.strokeLeftWeight = 0;
+        if (state === "Expanded") {
+          setFadedFills(comp, tokenPaint("muted", varMap), 0.5);
         }
+        var trigger = makeFrame("Trigger", "HORIZONTAL", 24);
+        trigger.primaryAxisSizingMode = "FIXED";
+        trigger.counterAxisSizingMode = "AUTO";
+        trigger.layoutAlign = "STRETCH";
+        trigger.primaryAxisAlignItems = "MIN";
+        trigger.counterAxisAlignItems = "MIN";
+        trigger.paddingLeft = trigger.paddingRight = 16;
+        trigger.paddingTop = trigger.paddingBottom = 16;
+        trigger.fills = [];
+        var textCol = makeFrame("Text", "VERTICAL", 2);
+        textCol.primaryAxisSizingMode = "AUTO";
+        textCol.counterAxisSizingMode = "FIXED";
+        textCol.layoutGrow = 1;
+        textCol.fills = [];
+        var titleText = makeTokenText("Question", 14, sansMediumStyle, "foreground", varMap, "Title", sansMediumFamily);
+        titleText.textAutoResize = "HEIGHT";
+        titleText.layoutAlign = "STRETCH";
+        titleText.lineHeight = { unit: "PIXELS", value: 20 };
+        textCol.appendChild(titleText);
+        if (withDescription) {
+          var descriptionText = makeTokenText("Short supporting text.", 12, "Regular", "foreground", varMap, "Description", sansFamily);
+          descriptionText.textAutoResize = "HEIGHT";
+          descriptionText.layoutAlign = "STRETCH";
+          descriptionText.lineHeight = { unit: "PIXELS", value: 16 };
+          textCol.appendChild(descriptionText);
+        }
+        trigger.appendChild(textCol);
+        trigger.appendChild(makeIcon(state === "Expanded" ? "chevron-up" : "chevron-down", tokenHex("muted-foreground", "#737373"), 16));
+        comp.appendChild(trigger);
+        if (state === "Expanded") {
+          var panel = makeFrame("Panel", "VERTICAL", 0);
+          panel.primaryAxisSizingMode = "AUTO";
+          panel.counterAxisSizingMode = "FIXED";
+          panel.layoutAlign = "STRETCH";
+          panel.paddingLeft = panel.paddingRight = 16;
+          panel.paddingTop = 0;
+          panel.paddingBottom = 16;
+          panel.fills = [];
+          var bodyText = makeTokenText("Answer content.", 14, "Regular", "foreground", varMap, "Content", sansFamily);
+          bodyText.textAutoResize = "HEIGHT";
+          bodyText.layoutAlign = "STRETCH";
+          bodyText.lineHeight = { unit: "PIXELS", value: 20 };
+          panel.appendChild(bodyText);
+          comp.appendChild(panel);
+        }
+        comps.push(comp);
+        map[state + "|" + content] = comp;
       }
-      return null;
     }
-    function setInstanceLabel(instance, text) {
-      try {
-        var label = instance.findOne(function(n) {
-          return n.type === "TEXT";
-        });
-        if (label)
-          label.characters = text;
-      } catch (e) {}
+    if (comps.length) {
+      var set = figma.combineAsVariants(comps, figma.currentPage);
+      set.name = "Accordion";
+      set.fills = [];
+      set.strokes = [{ type: "SOLID", color: { r: 0.6, g: 0.4, b: 1 } }];
+      set.strokeWeight = 2;
+      set.dashPattern = [8, 4];
+      set.strokeAlign = "INSIDE";
+      var pad = 32;
+      var gap = 24;
+      var cellW = 320;
+      var maxRowH = [];
+      for (var r = 0;r < ACCORDION_STATES.length; r++)
+        maxRowH.push(0);
+      for (var ck = 0;ck < comps.length; ck++) {
+        comps[ck].primaryAxisSizingMode = "AUTO";
+        comps[ck].counterAxisSizingMode = "FIXED";
+      }
+      for (var k = 0;k < comps.length; k++) {
+        var row = Math.floor(k / ACCORDION_CONTENTS.length);
+        if (comps[k].height > maxRowH[row])
+          maxRowH[row] = comps[k].height;
+      }
+      var cursorY = pad;
+      for (var r2 = 0;r2 < ACCORDION_STATES.length; r2++) {
+        for (var c2 = 0;c2 < ACCORDION_CONTENTS.length; c2++) {
+          var node = comps[r2 * ACCORDION_CONTENTS.length + c2];
+          node.x = pad + c2 * (cellW + gap);
+          node.y = cursorY;
+        }
+        cursorY += maxRowH[r2] + gap;
+      }
+      var setW = pad * 2 + cellW * ACCORDION_CONTENTS.length + gap;
+      var setH = cursorY - gap + pad;
+      set.resize(setW, setH);
+      var frameAccordion = makeSectionFrame("Accordion", "Accordion", "Expandable sections bound to the design tokens");
+      frameAccordion.appendChild(set);
+      ctx.root.appendChild(frameAccordion);
     }
-    function buttonMetric(size) {
-      for (var si = 0;si < BUTTON_SIZES.length; si++) {
-        if (BUTTON_SIZES[si].name === size)
-          return BUTTON_SIZES[si];
-      }
-      return BUTTON_SIZES[1];
-    }
-    function buttonInstance(variant, size, label) {
-      var comp = findButtonComponent(variant, size);
-      if (!comp)
-        return null;
-      var instance = comp.createInstance();
-      instance.name = "Button · " + variant + " / " + size;
-      if (label != null)
-        setInstanceLabel(instance, label);
-      return instance;
-    }
-    function buttonPreview(variant, size, options) {
-      var opts = options || {};
-      var instance = buttonInstance(variant, size, opts.iconOnly ? "" : opts.label != null ? opts.label : "Button");
-      if (!instance) {
-        var fallback = makeFrame("Button", "HORIZONTAL", 0, 16, 8);
-        fallback.cornerRadius = Math.max(Math.round(radiusPx - 2), 0);
-        fallback.fills = tokenPaint("primary", varMap);
-        fallback.appendChild(makeTokenText("Button", 14, "Regular", "primary-foreground", varMap));
-        return fallback;
-      }
-      if (opts.hover) {
-        setFadedFills(instance, tokenPaint("primary", varMap), 0.8);
-      }
-      if (opts.disabled)
-        instance.opacity = 0.5;
-      if (opts.iconOnly) {
-        try {
-          instance.primaryAxisSizingMode = "FIXED";
-          instance.resize(36, Math.max(instance.height, 36));
-        } catch (e) {}
-      }
-      if (!opts.leftIcon && !opts.rightIcon && !opts.iconOnly)
-        return instance;
-      var metric = buttonMetric(size);
-      var reserve = metric.px + 16 + metric.gap;
-      var reserveApplied = false;
-      try {
-        if (opts.leftIcon)
-          instance.paddingLeft = reserve;
-        if (opts.rightIcon)
-          instance.paddingRight = reserve;
-        reserveApplied = (!opts.leftIcon || Math.abs(instance.paddingLeft - reserve) < 0.5) && (!opts.rightIcon || Math.abs(instance.paddingRight - reserve) < 0.5);
-      } catch (e) {}
-      if (!reserveApplied) {
-        var spacer = "      ";
-        var baseLabel = opts.label != null ? opts.label : "Button";
-        setInstanceLabel(instance, opts.leftIcon ? spacer + baseLabel : baseLabel + spacer);
-      }
-      var wrap = makeFrame("Button with icon", "NONE");
-      wrap.resize(instance.width, instance.height);
-      wrap.fills = [];
-      instance.x = 0;
-      instance.y = 0;
-      wrap.appendChild(instance);
-      var iconName = opts.icon || (opts.leftIcon || opts.iconOnly ? "plus" : "arrow-right");
-      var iconColor = tokenHex(variant === "Default" ? "primary-foreground" : variant === "Destructive" ? "destructive-foreground" : variant === "Link" ? "primary" : "foreground", "#FFFFFF");
-      var icon = makeIcon(iconName, iconColor, 16);
-      if (opts.iconOnly) {
-        icon.x = (instance.width - 16) / 2;
-      } else if (opts.leftIcon) {
-        icon.x = metric.px;
-      } else {
-        icon.x = instance.width - metric.px - 16;
-      }
-      icon.y = (instance.height - 16) / 2;
-      wrap.appendChild(icon);
-      return wrap;
-    }
-    return {
-      findButtonComponent,
-      setInstanceLabel,
-      buttonMetric,
-      buttonInstance,
-      buttonPreview
-    };
+    return { comps, map };
   }
 
   // src/lib/shapes.ts
@@ -862,6 +850,411 @@
     hero.appendChild(heroText);
     page.appendChild(hero);
     return page;
+  }
+
+  // src/importer/docs/accordion-docs.ts
+  function createAccordionDocsPage(kit) {
+    var varMap = kit.varMap;
+    var sansFamily = kit.sansFamily;
+    var sansMediumFamily = kit.sansMediumFamily;
+    var sansMediumStyle = kit.sansMediumStyle;
+    if (!kit.accComps.length) {
+      var library = buildAccordionSection(kit);
+      kit.accComps = library.comps;
+      kit.accCompMap = library.map;
+    }
+    function findAccordionComponent(state, content) {
+      var mapped = kit.accCompMap[state + "|" + content];
+      if (mapped)
+        return mapped;
+      for (var i = 0;i < kit.accComps.length; i++) {
+        var comp = kit.accComps[i];
+        if (comp.name.indexOf("State=" + state) >= 0 && comp.name.indexOf("Content=" + content) >= 0) {
+          return comp;
+        }
+      }
+      return null;
+    }
+    function setInstanceText(instance, name, text) {
+      try {
+        var node = instance.findOne(function(n) {
+          return n.type === "TEXT" && n.name === name;
+        });
+        if (node)
+          node.characters = text;
+      } catch (e) {}
+    }
+    function accordionItem(config) {
+      var content = config.content || "Title";
+      var comp = findAccordionComponent(config.state, content);
+      if (!comp)
+        return null;
+      var instance = comp.createInstance();
+      instance.name = "Accordion · " + config.state + " / " + (content === "Title" ? "Title" : "Title + Description");
+      setInstanceText(instance, "Title", config.title);
+      if (config.description != null) {
+        setInstanceText(instance, "Description", config.description);
+      }
+      if (config.body != null) {
+        setInstanceText(instance, "Content", config.body);
+      }
+      if (config.disabled)
+        instance.opacity = 0.5;
+      return instance;
+    }
+    function accordion(width, items) {
+      var box = makeFrame("Accordion", "VERTICAL", 0);
+      box.resize(width, 1);
+      box.primaryAxisSizingMode = "AUTO";
+      box.counterAxisSizingMode = "FIXED";
+      box.cornerRadius = 16;
+      box.fills = [];
+      box.strokes = tokenPaint("border", varMap);
+      box.strokeWeight = 1;
+      box.strokeAlign = "INSIDE";
+      box.clipsContent = true;
+      for (var i = 0;i < items.length; i++) {
+        var instance = accordionItem(items[i]);
+        if (!instance)
+          continue;
+        box.appendChild(instance);
+        try {
+          instance.layoutAlign = "STRETCH";
+        } catch (e) {}
+        if (i === items.length - 1) {
+          try {
+            instance.strokes = [];
+          } catch (e) {}
+        }
+      }
+      return box;
+    }
+    function docExample() {
+      var card = makeFrame("Example", "HORIZONTAL", 0, 48, 48);
+      stretchX(card);
+      card.primaryAxisAlignItems = "CENTER";
+      card.counterAxisAlignItems = "CENTER";
+      card.cornerRadius = 32;
+      card.fills = tokenPaint("secondary", varMap);
+      card.clipsContent = true;
+      var stack = makeFrame("Example Content", "VERTICAL", 24);
+      stack.resize(512, 1);
+      stack.primaryAxisSizingMode = "AUTO";
+      stack.counterAxisSizingMode = "FIXED";
+      stack.counterAxisAlignItems = "CENTER";
+      stack.fills = [];
+      card.appendChild(stack);
+      var heading = makeFrame("Heading", "VERTICAL", 4);
+      stretchX(heading);
+      heading.counterAxisAlignItems = "CENTER";
+      heading.fills = [];
+      var title = makeTokenText("Frequently asked", 24, sansMediumStyle, "foreground", varMap, "Title", sansMediumFamily);
+      title.textAlignHorizontal = "CENTER";
+      heading.appendChild(title);
+      var description = makeTokenText("Everything you need to know about the product.", 14, "Regular", "foreground", varMap, "Description", sansFamily);
+      description.textAlignHorizontal = "CENTER";
+      heading.appendChild(description);
+      stack.appendChild(heading);
+      stack.appendChild(accordion(512, [
+        {
+          state: "Expanded",
+          content: "Title",
+          title: "How do I get started?",
+          body: "Create an account, pick a template, and publish your first project in minutes."
+        },
+        {
+          state: "Collapsed",
+          content: "Title",
+          title: "Can I change plans later?"
+        },
+        {
+          state: "Collapsed",
+          content: "Title",
+          title: "Do you offer support?"
+        },
+        {
+          state: "Collapsed",
+          content: "Title",
+          title: "Is there a free trial?"
+        }
+      ]));
+      return card;
+    }
+    function buildAccordionDocsPage() {
+      var page = createDocPage(kit, {
+        breadcrumb: "Accordion",
+        title: "Accordions",
+        description: "An accordion stacks sections of content and reveals one at a time.",
+        preview: accordion(144, [
+          {
+            state: "Collapsed",
+            content: "Title",
+            title: "Is it accessible?"
+          },
+          {
+            state: "Collapsed",
+            content: "Title",
+            title: "Is it styled?"
+          }
+        ])
+      });
+      page.appendChild(docSeparator(kit));
+      var tileSmall = 357.33;
+      var tileInnerSmall = tileSmall - 48;
+      var types = docGrid([
+        docRow([
+          docTile(kit, "Single", accordion(tileInnerSmall, [
+            {
+              state: "Expanded",
+              content: "Title",
+              title: "First item",
+              body: "Only one opens."
+            },
+            {
+              state: "Collapsed",
+              content: "Title",
+              title: "Second item"
+            }
+          ]), tileSmall),
+          docTile(kit, "Multiple", accordion(tileInnerSmall, [
+            {
+              state: "Expanded",
+              content: "Title",
+              title: "First item",
+              body: "Stays open."
+            },
+            {
+              state: "Expanded",
+              content: "Title",
+              title: "Second item",
+              body: "Also stays open."
+            }
+          ]), tileSmall)
+        ])
+      ]);
+      var contents = docGrid([
+        docRow([
+          docTile(kit, "Title only", accordion(tileInnerSmall, [
+            {
+              state: "Expanded",
+              content: "Title",
+              title: "Question",
+              body: "Answer content."
+            }
+          ]), tileSmall),
+          docTile(kit, "Title + description", accordion(tileInnerSmall, [
+            {
+              state: "Expanded",
+              content: "Title + Description",
+              title: "Question",
+              description: "Short supporting text.",
+              body: "Answer content."
+            }
+          ]), tileSmall)
+        ])
+      ]);
+      var statesHead = makeFrame("States", "VERTICAL", 16);
+      statesHead.fills = [];
+      statesHead.appendChild(makeTokenText("States", 14, sansMediumStyle, "foreground", varMap, "States", sansMediumFamily));
+      statesHead.appendChild(docGrid([
+        docRow([
+          docTile(kit, "Collapsed", accordion(tileInnerSmall, [
+            {
+              state: "Collapsed",
+              content: "Title",
+              title: "Question"
+            }
+          ]), tileSmall),
+          docTile(kit, "Expanded", accordion(tileInnerSmall, [
+            {
+              state: "Expanded",
+              content: "Title",
+              title: "Question",
+              body: "Answer content."
+            }
+          ]), tileSmall),
+          docTile(kit, "Disabled", accordion(tileInnerSmall, [
+            {
+              state: "Collapsed",
+              content: "Title",
+              title: "Question",
+              disabled: true
+            }
+          ]), tileSmall)
+        ])
+      ]));
+      var overviewGroups = makeFrame("Groups", "VERTICAL", 48);
+      overviewGroups.fills = [];
+      stretchX(overviewGroups);
+      overviewGroups.appendChild(docGroup(kit, "Types", types));
+      overviewGroups.appendChild(docGroup(kit, "Content", contents));
+      overviewGroups.appendChild(docGroup(kit, "Interactions", statesHead));
+      page.appendChild(docSection(kit, "Overview", null, [overviewGroups]));
+      page.appendChild(docSeparator(kit));
+      page.appendChild(docSection(kit, "Example", null, [docExample()]));
+      page.appendChild(docSeparator(kit));
+      var specs = makeFrame("Specs", "VERTICAL", 0);
+      stretchX(specs);
+      specs.fills = [];
+      specs.appendChild(docSeparator(kit));
+      var specRows = [
+        { label: "Types", values: ["Single", "Multiple"] },
+        { label: "Content", values: ["Title only", "Title + Description"] },
+        { label: "State", values: ["Collapsed", "Expanded", "Disabled"] },
+        { label: "Icon", values: ["Chevron down", "Chevron up"] },
+        {
+          label: "Container",
+          values: ["Bordered", "Rounded", "Divided rows"]
+        }
+      ];
+      for (var sri = 0;sri < specRows.length; sri++) {
+        specs.appendChild(docSpecRow(kit, specRows[sri].label, specRows[sri].values));
+        specs.appendChild(docSeparator(kit));
+      }
+      page.appendChild(docSection(kit, "Specs", null, [specs]));
+      applyDocLineHeights(page);
+      return page;
+    }
+    return buildAccordionDocsPage();
+  }
+
+  // src/lib/shadows.ts
+  function makeShadows(config, factor) {
+    if (!config)
+      return [];
+    var color = parseColor(config.color || "#000000");
+    color.a = typeof config.opacity === "number" ? config.opacity : 0.1;
+    var base = {
+      x: typeof config.x === "number" ? config.x : 0,
+      y: typeof config.y === "number" ? config.y : 4,
+      blur: typeof config.blur === "number" ? config.blur : 6,
+      spread: typeof config.spread === "number" ? config.spread : -1
+    };
+    return [
+      {
+        type: "DROP_SHADOW",
+        color,
+        offset: {
+          x: Math.round(base.x * factor),
+          y: Math.round(base.y * factor)
+        },
+        radius: Math.max(Math.round(base.blur * factor), 0),
+        spread: Math.round(base.spread * factor),
+        visible: true,
+        blendMode: "NORMAL"
+      }
+    ];
+  }
+
+  // src/importer/docs/button-elements.ts
+  function createButtonElements(kit) {
+    var varMap = kit.varMap;
+    var radiusPx = kit.radiusPx;
+    var btnComps = kit.btnComps;
+    var btnCompMap = kit.btnCompMap;
+    function findButtonComponent(variant, size) {
+      var mapped = btnCompMap[variant + "|" + size];
+      if (mapped)
+        return mapped;
+      for (var bi = 0;bi < btnComps.length; bi++) {
+        var comp = btnComps[bi];
+        if (comp.name.indexOf("Variant=" + variant + ",") === 0 && comp.name.indexOf("Size=" + size) >= 0) {
+          return comp;
+        }
+      }
+      return null;
+    }
+    function setInstanceLabel(instance, text) {
+      try {
+        var label = instance.findOne(function(n) {
+          return n.type === "TEXT";
+        });
+        if (label)
+          label.characters = text;
+      } catch (e) {}
+    }
+    function buttonMetric(size) {
+      for (var si = 0;si < BUTTON_SIZES.length; si++) {
+        if (BUTTON_SIZES[si].name === size)
+          return BUTTON_SIZES[si];
+      }
+      return BUTTON_SIZES[1];
+    }
+    function buttonInstance(variant, size, label) {
+      var comp = findButtonComponent(variant, size);
+      if (!comp)
+        return null;
+      var instance = comp.createInstance();
+      instance.name = "Button · " + variant + " / " + size;
+      if (label != null)
+        setInstanceLabel(instance, label);
+      return instance;
+    }
+    function buttonPreview(variant, size, options) {
+      var opts = options || {};
+      var instance = buttonInstance(variant, size, opts.iconOnly ? "" : opts.label != null ? opts.label : "Button");
+      if (!instance) {
+        var fallback = makeFrame("Button", "HORIZONTAL", 0, 16, 8);
+        fallback.cornerRadius = Math.max(Math.round(radiusPx - 2), 0);
+        fallback.fills = tokenPaint("primary", varMap);
+        fallback.appendChild(makeTokenText("Button", 14, "Regular", "primary-foreground", varMap));
+        return fallback;
+      }
+      if (opts.hover) {
+        setFadedFills(instance, tokenPaint("primary", varMap), 0.8);
+      }
+      if (opts.disabled)
+        instance.opacity = 0.5;
+      if (opts.iconOnly) {
+        try {
+          instance.primaryAxisSizingMode = "FIXED";
+          instance.resize(36, Math.max(instance.height, 36));
+        } catch (e) {}
+      }
+      if (!opts.leftIcon && !opts.rightIcon && !opts.iconOnly)
+        return instance;
+      var metric = buttonMetric(size);
+      var reserve = metric.px + 16 + metric.gap;
+      var reserveApplied = false;
+      try {
+        if (opts.leftIcon)
+          instance.paddingLeft = reserve;
+        if (opts.rightIcon)
+          instance.paddingRight = reserve;
+        reserveApplied = (!opts.leftIcon || Math.abs(instance.paddingLeft - reserve) < 0.5) && (!opts.rightIcon || Math.abs(instance.paddingRight - reserve) < 0.5);
+      } catch (e) {}
+      if (!reserveApplied) {
+        var spacer = "      ";
+        var baseLabel = opts.label != null ? opts.label : "Button";
+        setInstanceLabel(instance, opts.leftIcon ? spacer + baseLabel : baseLabel + spacer);
+      }
+      var wrap = makeFrame("Button with icon", "NONE");
+      wrap.resize(instance.width, instance.height);
+      wrap.fills = [];
+      instance.x = 0;
+      instance.y = 0;
+      wrap.appendChild(instance);
+      var iconName = opts.icon || (opts.leftIcon || opts.iconOnly ? "plus" : "arrow-right");
+      var iconColor = tokenHex(variant === "Default" ? "primary-foreground" : variant === "Destructive" ? "destructive-foreground" : variant === "Link" ? "primary" : "foreground", "#FFFFFF");
+      var icon = makeIcon(iconName, iconColor, 16);
+      if (opts.iconOnly) {
+        icon.x = (instance.width - 16) / 2;
+      } else if (opts.leftIcon) {
+        icon.x = metric.px;
+      } else {
+        icon.x = instance.width - metric.px - 16;
+      }
+      icon.y = (instance.height - 16) / 2;
+      wrap.appendChild(icon);
+      return wrap;
+    }
+    return {
+      findButtonComponent,
+      setInstanceLabel,
+      buttonMetric,
+      buttonInstance,
+      buttonPreview
+    };
   }
 
   // src/importer/docs/button-docs.ts
@@ -3022,54 +3415,10 @@
       c.appendChild(content);
       return c;
     }
-    function buildAccordionComponent(open) {
-      var c = makeComponent("Accordion", "VERTICAL", 0);
-      c.resize(320, open ? 140 : 52);
-      c.primaryAxisSizingMode = "AUTO";
-      c.counterAxisSizingMode = "FIXED";
-      c.counterAxisAlignItems = "MIN";
-      c.cornerRadius = rad(1.8);
-      c.fills = tokenPaint("card", varMap);
-      c.strokes = tokenPaint("border", varMap);
-      c.strokeWeight = 1;
-      c.strokeAlign = "INSIDE";
-      c.clipsContent = true;
-      var trigger = makeFrame("Trigger", "HORIZONTAL", 8);
-      trigger.paddingLeft = trigger.paddingRight = 16;
-      trigger.paddingTop = trigger.paddingBottom = 14;
-      trigger.resize(320, 48);
-      trigger.primaryAxisSizingMode = "FIXED";
-      trigger.counterAxisSizingMode = "AUTO";
-      trigger.counterAxisAlignItems = "CENTER";
-      var title = makeTokenText("Is it accessible?", 14, uiMediumStyle, "foreground", varMap, "Title", uiMediumFamily);
-      title.layoutGrow = 1;
-      trigger.appendChild(title);
-      trigger.appendChild(makeIcon(open ? "chevron-up" : "chevron-down", tokenHex("muted-foreground", "#737373"), 16));
-      c.appendChild(trigger);
-      if (open) {
-        var divider = makeBox("Divider", 320, 1, tokenPaint("border", varMap));
-        divider.layoutAlign = "STRETCH";
-        c.appendChild(divider);
-        var content = makeFrame("Content", "VERTICAL", 0);
-        content.paddingLeft = content.paddingRight = 16;
-        content.paddingTop = 12;
-        content.paddingBottom = 16;
-        content.resize(320, 1);
-        content.primaryAxisSizingMode = "AUTO";
-        content.counterAxisSizingMode = "FIXED";
-        var body = makeTokenText("Yes. It adheres to the WAI-ARIA design pattern.", 13, "Regular", "muted-foreground", varMap, "Body", sansFamily);
-        body.textAutoResize = "HEIGHT";
-        body.resize(288, 20);
-        content.appendChild(body);
-        c.appendChild(content);
-      }
-      return c;
-    }
     return {
       buildBreadcrumbComponent,
       buildPaginationComponent,
-      buildTabsComponent,
-      buildAccordionComponent
+      buildTabsComponent
     };
   }
 
@@ -3081,10 +3430,9 @@
     var {
       buildBreadcrumbComponent,
       buildPaginationComponent,
-      buildTabsComponent,
-      buildAccordionComponent
+      buildTabsComponent
     } = createNavigationComponents(kit);
-    var secNav = makeSectionFrame("Components · Navigation", "Navigation & Disclosure", "Breadcrumbs, pagination, tabs, and accordions");
+    var secNav = makeSectionFrame("Components · Navigation", "Navigation & Disclosure", "Breadcrumbs, pagination, and tabs");
     var navWrap = makeFrame("Components", "VERTICAL", 32);
     navWrap.fills = [];
     addSetBlock(navWrap, "Breadcrumb", makeComponentSet("Breadcrumb", [
@@ -3126,20 +3474,6 @@
         name: "Variant=Line",
         build: function() {
           return buildTabsComponent("Line");
-        }
-      }
-    ], 2));
-    addSetBlock(navWrap, "Accordion", makeComponentSet("Accordion", [
-      {
-        name: "State=Closed",
-        build: function() {
-          return buildAccordionComponent(false);
-        }
-      },
-      {
-        name: "State=Open",
-        build: function() {
-          return buildAccordionComponent(true);
         }
       }
     ], 2));
@@ -4428,6 +4762,8 @@
       uiMediumStyle,
       btnComps: [],
       btnCompMap: {},
+      accComps: [],
+      accCompMap: {},
       docs,
       rad: function(factor) {
         return Math.max(0, Math.round(radiusPx * factor));
@@ -4440,6 +4776,9 @@
     buildShadowSection(ctx);
     buildTailwindColorsSection(ctx);
     buildTailwindSpacingSection(ctx);
+    var accordionLibrary = buildAccordionSection(ctx);
+    ctx.accComps = accordionLibrary.comps;
+    ctx.accCompMap = accordionLibrary.map;
     var buttonLibrary = buildButtonSection(ctx);
     ctx.btnComps = buttonLibrary.comps;
     ctx.btnCompMap = buttonLibrary.map;
@@ -4456,13 +4795,17 @@
       docsGallery = await createSnapshotGallery(ctx);
     } else {
       var docsKit = createUiKit(ctx);
+      var accordionDocs = createAccordionDocsPage(docsKit);
+      figma.currentPage.appendChild(accordionDocs);
+      accordionDocs.x = 0;
+      accordionDocs.y = 0;
       buttonDocs = createButtonDocsPage(docsKit);
       figma.currentPage.appendChild(buttonDocs);
-      buttonDocs.x = 0;
+      buttonDocs.x = accordionDocs.width + 160;
       buttonDocs.y = 0;
       var buttonGroupDocs = createButtonGroupDocsPage(docsKit);
       figma.currentPage.appendChild(buttonGroupDocs);
-      buttonGroupDocs.x = buttonDocs.width + 160;
+      buttonGroupDocs.x = buttonDocs.x + buttonDocs.width + 160;
       buttonGroupDocs.y = 0;
       root.name = projectName + " · Library";
       root.x = buttonGroupDocs.x + buttonGroupDocs.width + 160;
