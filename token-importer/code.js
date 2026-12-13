@@ -45,6 +45,77 @@
     }
     return out;
   }
+  var fadedFillTargets = [];
+  function opaqueFallback(paints, opacity) {
+    var bg = hexToRgb(currentLightHex["background"] || "#FFFFFF");
+    var out = [];
+    for (var i = 0;i < paints.length; i++) {
+      var p = paints[i];
+      if (p.type !== "SOLID") {
+        out.push(p);
+        continue;
+      }
+      out.push({
+        type: "SOLID",
+        color: {
+          r: bg.r + (p.color.r - bg.r) * opacity,
+          g: bg.g + (p.color.g - bg.g) * opacity,
+          b: bg.b + (p.color.b - bg.b) * opacity
+        }
+      });
+    }
+    return out;
+  }
+  function queueFadedTarget(node, paints, opacity) {
+    fadedFillTargets.push({
+      node,
+      opacity,
+      fallback: opaqueFallback(paints, opacity)
+    });
+  }
+  function queueFadedFills(node, opacity) {
+    var fills = node.fills;
+    if (Array.isArray(fills))
+      queueFadedTarget(node, fills, opacity);
+  }
+  function setFadedFills(node, paints, opacity) {
+    node.fills = paints;
+    queueFadedTarget(node, paints, opacity);
+  }
+  async function flushFadedFills() {
+    if (!fadedFillTargets.length)
+      return;
+    var targets = fadedFillTargets;
+    fadedFillTargets = [];
+    await new Promise(function(resolve) {
+      setTimeout(resolve, 0);
+    });
+    for (var i = 0;i < targets.length; i++) {
+      var t = targets[i];
+      var current = t.node.fills;
+      if (!Array.isArray(current)) {
+        t.node.fills = t.fallback;
+        continue;
+      }
+      t.node.fills = fade(current, t.opacity);
+      var applied = t.node.fills;
+      var ok = Array.isArray(applied) && applied.length > 0;
+      if (ok) {
+        for (var j = 0;j < applied.length; j++) {
+          var p = applied[j];
+          if (p.type !== "SOLID")
+            continue;
+          var paintOpacity = p.opacity == null ? 1 : p.opacity;
+          if (Math.abs(paintOpacity - t.opacity) > 0.001) {
+            ok = false;
+            break;
+          }
+        }
+      }
+      if (!ok)
+        t.node.fills = t.fallback;
+    }
+  }
   var currentLightHex = {};
 
   // src/lib/text.ts
@@ -253,9 +324,9 @@
     {
       name: "Destructive",
       bg: "destructive",
-      fg: "destructive",
+      fg: "destructive-foreground",
       border: null,
-      fadeBg: 0.1
+      fadeBg: 1
     },
     { name: "Link", bg: null, fg: "primary", border: null, fadeBg: 1 }
   ];
@@ -280,7 +351,11 @@
         comp.minHeight = size.height;
         comp.cornerRadius = 32;
         var bgPaints = variant.bg ? tokenPaint(variant.bg, varMap) : [];
-        comp.fills = variant.fadeBg < 1 ? fade(bgPaints, variant.fadeBg) : bgPaints;
+        if (variant.fadeBg < 1) {
+          setFadedFills(comp, bgPaints, variant.fadeBg);
+        } else {
+          comp.fills = bgPaints;
+        }
         comp.strokes = variant.border ? tokenPaint(variant.border, varMap) : [];
         comp.strokeWeight = variant.border ? 1 : 0;
         comp.strokeAlign = "INSIDE";
@@ -493,7 +568,8 @@
         { x: size * 0.36, y: size * 0.36, o: 1 }
       ];
       for (var li = 0;li < offsets.length; li++) {
-        var sq = makeBox("Square " + (li + 1), s, s, fade(tokenPaint("primary", varMap), offsets[li].o), size * 0.12);
+        var sq = makeBox("Square " + (li + 1), s, s, tokenPaint("primary", varMap), size * 0.12);
+        queueFadedFills(sq, offsets[li].o);
         sq.x = offsets[li].x;
         sq.y = offsets[li].y;
         wrap.appendChild(sq);
@@ -548,8 +624,9 @@
         fallback.appendChild(makeTokenText("Button", 14, "Regular", "primary-foreground", varMap));
         return fallback;
       }
-      if (opts.hover)
-        instance.fills = fade(tokenPaint("primary", varMap), 0.8);
+      if (opts.hover) {
+        setFadedFills(instance, tokenPaint("primary", varMap), 0.8);
+      }
       if (opts.disabled)
         instance.opacity = 0.5;
       if (opts.iconOnly) {
@@ -582,7 +659,7 @@
       instance.y = 0;
       wrap.appendChild(instance);
       var iconName = opts.icon || (opts.leftIcon || opts.iconOnly ? "plus" : "arrow-right");
-      var iconColor = tokenHex(variant === "Default" ? "primary-foreground" : variant === "Destructive" ? "destructive" : variant === "Link" ? "primary" : "foreground", "#FFFFFF");
+      var iconColor = tokenHex(variant === "Default" ? "primary-foreground" : variant === "Destructive" ? "destructive-foreground" : variant === "Link" ? "primary" : "foreground", "#FFFFFF");
       var icon = makeIcon(iconName, iconColor, 16);
       if (opts.iconOnly) {
         icon.x = (instance.width - 16) / 2;
@@ -605,7 +682,7 @@
       box.primaryAxisAlignItems = "CENTER";
       box.counterAxisAlignItems = "CENTER";
       box.cornerRadius = 24;
-      box.fills = fade(tokenPaint("muted", varMap), 0.3);
+      setFadedFills(box, tokenPaint("muted", varMap), 0.3);
       box.strokes = tokenPaint("border", varMap);
       box.strokeWeight = 1;
       box.strokeAlign = "INSIDE";
@@ -617,7 +694,7 @@
     function docGrid(rows) {
       var grid = makeFrame("Grid", "VERTICAL", 24);
       grid.fills = [];
-      grid.layoutAlign = "STRETCH";
+      stretchX(grid);
       for (var ri = 0;ri < rows.length; ri++)
         grid.appendChild(rows[ri]);
       return grid;
@@ -633,7 +710,7 @@
     function docGroup(title, content) {
       var group = makeFrame("Group · " + title, "VERTICAL", 16);
       group.fills = [];
-      group.layoutAlign = "STRETCH";
+      stretchX(group);
       group.appendChild(makeTokenText(title, 18, sansMediumStyle, "foreground", varMap, "Group Title", sansMediumFamily));
       group.appendChild(content);
       return group;
@@ -641,7 +718,7 @@
     function docSection(title, description, content) {
       var section = makeFrame("Section · " + title, "VERTICAL", 32);
       section.fills = [];
-      section.layoutAlign = "STRETCH";
+      stretchX(section);
       var head = makeFrame("Header", "VERTICAL", 4);
       head.fills = [];
       head.appendChild(makeTokenText(title, 24, sansMediumStyle, "foreground", varMap, "Section Title", sansMediumFamily));
@@ -682,6 +759,15 @@
       }
       walk(root);
     }
+    function stretchX(frame) {
+      if (frame.layoutMode === "HORIZONTAL") {
+        frame.primaryAxisSizingMode = "FIXED";
+      } else if (frame.layoutMode === "VERTICAL") {
+        frame.counterAxisSizingMode = "FIXED";
+      }
+      frame.layoutAlign = "STRETCH";
+      return frame;
+    }
     function docSeparator() {
       var line = figma.createRectangle();
       line.name = "Separator";
@@ -692,7 +778,7 @@
     }
     function docExampleCard() {
       var card = makeFrame("Example", "HORIZONTAL", 0, 48, 48);
-      card.layoutAlign = "STRETCH";
+      stretchX(card);
       card.primaryAxisAlignItems = "CENTER";
       card.counterAxisAlignItems = "CENTER";
       card.cornerRadius = 32;
@@ -709,7 +795,7 @@
       phone.effects = makeShadows(shadow, 3);
       card.appendChild(phone);
       var status = makeFrame("Status", "HORIZONTAL", 0);
-      status.layoutAlign = "STRETCH";
+      stretchX(status);
       status.primaryAxisAlignItems = "SPACE_BETWEEN";
       status.paddingLeft = status.paddingRight = 8;
       status.paddingBottom = 12;
@@ -718,13 +804,13 @@
       status.appendChild(makeTokenText("•••", 12, "Regular", "foreground", varMap, "Menu", sansFamily));
       phone.appendChild(status);
       var inner = makeFrame("Content", "VERTICAL", 24, 20);
-      inner.layoutAlign = "STRETCH";
+      stretchX(inner);
       inner.counterAxisAlignItems = "CENTER";
       inner.cornerRadius = 24;
-      inner.fills = fade(tokenPaint("muted", varMap), 0.4);
+      setFadedFills(inner, tokenPaint("muted", varMap), 0.4);
       phone.appendChild(inner);
       var intro = makeFrame("Intro", "VERTICAL", 8);
-      intro.layoutAlign = "STRETCH";
+      stretchX(intro);
       intro.counterAxisAlignItems = "CENTER";
       intro.fills = [];
       intro.appendChild(makeTokenText("Title", 24, sansMediumStyle, "foreground", varMap, "Title", sansMediumFamily));
@@ -741,7 +827,7 @@
       glyph.appendChild(makeTokenText("✦", 24, "Regular", "foreground", varMap, "Glyph", sansFamily));
       inner.appendChild(glyph);
       var ready = makeFrame("Ready", "VERTICAL", 4);
-      ready.layoutAlign = "STRETCH";
+      stretchX(ready);
       ready.counterAxisAlignItems = "CENTER";
       ready.fills = [];
       ready.appendChild(makeTokenText("You're ready to go", 16, sansMediumStyle, "foreground", varMap, "Ready Title", sansMediumFamily));
@@ -759,7 +845,7 @@
     }
     function docSpecRow(label, values) {
       var row = makeFrame("Spec · " + label, "HORIZONTAL", 24);
-      row.layoutAlign = "STRETCH";
+      stretchX(row);
       row.counterAxisAlignItems = "MIN";
       row.paddingTop = 16;
       row.paddingBottom = 16;
@@ -772,6 +858,7 @@
       labelCell.appendChild(makeTokenText(label, 14, "Regular", "foreground", varMap, "Label", sansFamily));
       row.appendChild(labelCell);
       var valueCell = makeFrame("Values", "VERTICAL", 2);
+      valueCell.counterAxisSizingMode = "FIXED";
       valueCell.layoutGrow = 1;
       valueCell.fills = [];
       for (var vi = 0;vi < values.length; vi++) {
@@ -791,7 +878,7 @@
       page.fills = tokenPaint("background", varMap);
       var head = makeFrame("Page Header", "VERTICAL", 32);
       head.fills = [];
-      head.layoutAlign = "STRETCH";
+      stretchX(head);
       var brand = makeFrame("Brand", "HORIZONTAL", 16);
       brand.counterAxisAlignItems = "CENTER";
       brand.fills = [];
@@ -810,7 +897,7 @@
       page.appendChild(head);
       var hero = makeFrame("Hero", "VERTICAL", 24);
       hero.fills = [];
-      hero.layoutAlign = "STRETCH";
+      stretchX(hero);
       hero.counterAxisAlignItems = "CENTER";
       var previewCard = makeFrame("Preview Card", "HORIZONTAL", 0, 24, 24);
       previewCard.resize(192, 192);
@@ -823,18 +910,13 @@
       previewCard.appendChild(buttonPreview("Default", "Default", { label: "Button" }));
       hero.appendChild(previewCard);
       var heroText = makeFrame("Intro", "VERTICAL", 12);
-      heroText.layoutAlign = "STRETCH";
+      stretchX(heroText);
       heroText.counterAxisAlignItems = "CENTER";
       heroText.fills = [];
       heroText.appendChild(makeTokenText("Buttons", 40, sansMediumStyle, "foreground", varMap, "Title", sansMediumFamily));
       var heroDescription = makeWrappedText("A button is an interactive element that triggers an action.", 16, "Regular", "foreground", varMap, 500, "Description", sansFamily);
       heroDescription.textAlignHorizontal = "CENTER";
       heroText.appendChild(heroDescription);
-      heroText.appendChild(buttonPreview("Link", "Sm", {
-        label: "View component set",
-        rightIcon: true,
-        icon: "arrow-up-right"
-      }));
       hero.appendChild(heroText);
       page.appendChild(hero);
       page.appendChild(docSeparator());
@@ -879,7 +961,7 @@
       ]));
       var overviewGroups = makeFrame("Groups", "VERTICAL", 48);
       overviewGroups.fills = [];
-      overviewGroups.layoutAlign = "STRETCH";
+      stretchX(overviewGroups);
       overviewGroups.appendChild(docGroup("Sizes", sizes));
       overviewGroups.appendChild(docGroup("Types", types));
       overviewGroups.appendChild(docGroup("Label Types", labels));
@@ -916,14 +998,14 @@
       surfaceMuted.appendChild(buttonPreview("Outline", "Default"));
       var surfaces = makeFrame("Surfaces", "HORIZONTAL", 24);
       surfaces.fills = [];
-      surfaces.layoutAlign = "STRETCH";
+      stretchX(surfaces);
       surfaces.appendChild(surfacePrimary);
       surfaces.appendChild(surfaceSecondary);
       surfaces.appendChild(surfaceMuted);
       page.appendChild(docSection("On surfaces", "The same button adapts to the surface it sits on.", [surfaces]));
       page.appendChild(docSeparator());
       var specs = makeFrame("Specs", "VERTICAL", 0);
-      specs.layoutAlign = "STRETCH";
+      stretchX(specs);
       specs.fills = [];
       specs.appendChild(docSeparator());
       var specRows = [
@@ -3932,6 +4014,7 @@
     buildNavigationSection(ctx);
     buildOverlaysSection(ctx);
     buildInteractiveSection(ctx);
+    await flushFadedFills();
     var docsGallery = null;
     var buttonDocs = null;
     if (hasDocs) {
@@ -3945,6 +4028,7 @@
       root.x = buttonDocs.width + 160;
       root.y = 0;
     }
+    await flushFadedFills();
     try {
       figma.currentPage.backgrounds = [
         {

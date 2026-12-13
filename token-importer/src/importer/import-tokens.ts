@@ -1,6 +1,12 @@
 // Orchestrates a token import: variables, library sections, and docs.
 
-import { currentLightHex, hexToRgb, parseColor, solid } from "../lib/color";
+import {
+  currentLightHex,
+  flushFadedFills,
+  hexToRgb,
+  parseColor,
+  solid,
+} from "../lib/color";
 import { makeFrame } from "../lib/nodes";
 import { loadFigmaFont } from "../lib/text";
 import { buildBadgeSection } from "./components/badge";
@@ -181,6 +187,10 @@ export async function importTokens(t: TokenBundle): Promise<void> {
   buildOverlaysSection(ctx);
   buildInteractiveSection(ctx);
 
+  // Resolve translucent component fills before the docs page clones them into
+  // instances, otherwise the instances snapshot the un-faded fill.
+  await flushFadedFills();
+
   var docsGallery: FrameNode | null = null;
   var buttonDocs: FrameNode | null = null;
   if (hasDocs) {
@@ -196,6 +206,9 @@ export async function importTokens(t: TokenBundle): Promise<void> {
     root.x = buttonDocs.width + 160;
     root.y = 0;
   }
+
+  // Re-apply translucent token fills after their variable bindings resolve.
+  await flushFadedFills();
 
   // Canvas: paint the page background with the design's background token.
   try {

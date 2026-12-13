@@ -2,7 +2,7 @@
 // Mirrors web/src/components/ui/button.tsx: every size is 14px text,
 // h-8 / h-9 / h-10, px-3 / px-3 / px-4, rounded-4xl.
 
-import { fade, tokenPaint } from "../../lib/color";
+import { setFadedFills, tokenPaint } from "../../lib/color";
 import { makeSectionFrame } from "../../lib/nodes";
 import type { ImportContext } from "../types";
 
@@ -38,9 +38,9 @@ export var BUTTON_VARIANTS = [
   {
     name: "Destructive",
     bg: "destructive",
-    fg: "destructive",
+    fg: "destructive-foreground",
     border: null,
-    fadeBg: 0.1,
+    fadeBg: 1,
   },
   { name: "Link", bg: null, fg: "primary", border: null, fadeBg: 1 },
 ];
@@ -73,8 +73,11 @@ export function buildButtonSection(ctx: ImportContext): ButtonLibrary {
       comp.minHeight = size.height;
       comp.cornerRadius = 32;
       var bgPaints = variant.bg ? tokenPaint(variant.bg, varMap) : [];
-      comp.fills =
-        variant.fadeBg < 1 ? fade(bgPaints, variant.fadeBg) : bgPaints;
+      if (variant.fadeBg < 1) {
+        setFadedFills(comp, bgPaints, variant.fadeBg);
+      } else {
+        comp.fills = bgPaints;
+      }
       comp.strokes = variant.border ? tokenPaint(variant.border, varMap) : [];
       comp.strokeWeight = variant.border ? 1 : 0;
       comp.strokeAlign = "INSIDE";

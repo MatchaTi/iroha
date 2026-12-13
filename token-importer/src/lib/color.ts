@@ -69,5 +69,103 @@ export function fade(paints: Paint[], opacity: number): Paint[] {
   return out;
 }
 
+/**
+ * `setBoundVariableForPaint` resets a paint's opacity to the variable's alpha
+ * (usually 1), so a translucent token fill must be applied after the binding
+ * has been registered. Queue it here and flush once the tree is built.
+ */
+type FadedFillTarget = {
+  node: MinimalFillsMixin;
+  opacity: number;
+  fallback: Paint[];
+};
+
+var fadedFillTargets: FadedFillTarget[] = [];
+
+function opaqueFallback(paints: Paint[], opacity: number): Paint[] {
+  var bg = hexToRgb(currentLightHex["background"] || "#FFFFFF");
+  var out: Paint[] = [];
+  for (var i = 0; i < paints.length; i++) {
+    var p = paints[i];
+    if (p.type !== "SOLID") {
+      out.push(p);
+      continue;
+    }
+    out.push({
+      type: "SOLID",
+      color: {
+        r: bg.r + (p.color.r - bg.r) * opacity,
+        g: bg.g + (p.color.g - bg.g) * opacity,
+        b: bg.b + (p.color.b - bg.b) * opacity,
+      },
+    } as SolidPaint);
+  }
+  return out;
+}
+
+function queueFadedTarget(
+  node: MinimalFillsMixin,
+  paints: Paint[],
+  opacity: number,
+) {
+  fadedFillTargets.push({
+    node: node,
+    opacity: opacity,
+    fallback: opaqueFallback(paints, opacity),
+  });
+}
+
+/** Assign already-bound paints and remember the opacity to apply later. */
+export function queueFadedFills(node: MinimalFillsMixin, opacity: number) {
+  var fills = node.fills;
+  if (Array.isArray(fills)) queueFadedTarget(node, fills, opacity);
+}
+
+/** Assign token paints and apply their opacity after the binding resolves. */
+export function setFadedFills(
+  node: MinimalFillsMixin,
+  paints: Paint[],
+  opacity: number,
+) {
+  node.fills = paints;
+  queueFadedTarget(node, paints, opacity);
+}
+
+/**
+ * Re-apply translucent fills. If Figma drops the opacity because the paint is
+ * variable-bound, fall back to an opaque tint so the rendered colour is right.
+ */
+export async function flushFadedFills() {
+  if (!fadedFillTargets.length) return;
+  var targets = fadedFillTargets;
+  fadedFillTargets = [];
+  await new Promise<void>(function (resolve) {
+    setTimeout(resolve, 0);
+  });
+  for (var i = 0; i < targets.length; i++) {
+    var t = targets[i];
+    var current = t.node.fills;
+    if (!Array.isArray(current)) {
+      t.node.fills = t.fallback;
+      continue;
+    }
+    t.node.fills = fade(current, t.opacity);
+    var applied = t.node.fills;
+    var ok = Array.isArray(applied) && applied.length > 0;
+    if (ok) {
+      for (var j = 0; j < applied.length; j++) {
+        var p = applied[j];
+        if (p.type !== "SOLID") continue;
+        var paintOpacity = p.opacity == null ? 1 : p.opacity;
+        if (Math.abs(paintOpacity - t.opacity) > 0.001) {
+          ok = false;
+          break;
+        }
+      }
+    }
+    if (!ok) t.node.fills = t.fallback;
+  }
+}
+
 /** Source-of-light hex per token, used as fallback paint base. */
 export var currentLightHex: Record<string, string> = {};

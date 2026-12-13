@@ -1,6 +1,11 @@
 // Button documentation generated from the native Button component set.
 
-import { fade, tokenHex, tokenPaint } from "../../lib/color";
+import {
+  queueFadedFills,
+  setFadedFills,
+  tokenHex,
+  tokenPaint,
+} from "../../lib/color";
 import { makeIcon } from "../../lib/icons";
 import { makeFrame, makeWrappedText } from "../../lib/nodes";
 import { makeBox } from "../../lib/shapes";
@@ -35,9 +40,10 @@ export function createButtonDocsPage(kit: UiKit): FrameNode {
         "Square " + (li + 1),
         s,
         s,
-        fade(tokenPaint("primary", varMap), offsets[li].o),
+        tokenPaint("primary", varMap),
         size * 0.12,
       );
+      queueFadedFills(sq, offsets[li].o);
       sq.x = offsets[li].x;
       sq.y = offsets[li].y;
       wrap.appendChild(sq);
@@ -128,7 +134,9 @@ export function createButtonDocsPage(kit: UiKit): FrameNode {
       return fallback;
     }
 
-    if (opts.hover) instance.fills = fade(tokenPaint("primary", varMap), 0.8);
+    if (opts.hover) {
+      setFadedFills(instance, tokenPaint("primary", varMap), 0.8);
+    }
     if (opts.disabled) instance.opacity = 0.5;
 
     // The web icon-only button is size-9 (36 × 36).
@@ -182,7 +190,7 @@ export function createButtonDocsPage(kit: UiKit): FrameNode {
       variant === "Default"
         ? "primary-foreground"
         : variant === "Destructive"
-          ? "destructive"
+          ? "destructive-foreground"
           : variant === "Link"
             ? "primary"
             : "foreground",
@@ -212,7 +220,7 @@ export function createButtonDocsPage(kit: UiKit): FrameNode {
     box.primaryAxisAlignItems = "CENTER";
     box.counterAxisAlignItems = "CENTER";
     box.cornerRadius = 24;
-    box.fills = fade(tokenPaint("muted", varMap), 0.3);
+    setFadedFills(box, tokenPaint("muted", varMap), 0.3);
     box.strokes = tokenPaint("border", varMap);
     box.strokeWeight = 1;
     box.strokeAlign = "INSIDE";
@@ -236,7 +244,7 @@ export function createButtonDocsPage(kit: UiKit): FrameNode {
   function docGrid(rows: FrameNode[]): FrameNode {
     var grid = makeFrame("Grid", "VERTICAL", 24);
     grid.fills = [];
-    grid.layoutAlign = "STRETCH";
+    stretchX(grid);
     for (var ri = 0; ri < rows.length; ri++) grid.appendChild(rows[ri]);
     return grid;
   }
@@ -252,7 +260,7 @@ export function createButtonDocsPage(kit: UiKit): FrameNode {
   function docGroup(title: string, content: FrameNode): FrameNode {
     var group = makeFrame("Group · " + title, "VERTICAL", 16);
     group.fills = [];
-    group.layoutAlign = "STRETCH";
+    stretchX(group);
     group.appendChild(
       makeTokenText(
         title,
@@ -275,7 +283,7 @@ export function createButtonDocsPage(kit: UiKit): FrameNode {
   ): FrameNode {
     var section = makeFrame("Section · " + title, "VERTICAL", 32);
     section.fills = [];
-    section.layoutAlign = "STRETCH";
+    stretchX(section);
     var head = makeFrame("Header", "VERTICAL", 4);
     head.fills = [];
     head.appendChild(
@@ -338,6 +346,18 @@ export function createButtonDocsPage(kit: UiKit): FrameNode {
     walk(root);
   }
 
+  // A frame cannot fill its parent and hug its children at the same time, so
+  // the stretch axis has to be FIXED for layoutAlign = "STRETCH" to resolve.
+  function stretchX(frame: FrameNode): FrameNode {
+    if (frame.layoutMode === "HORIZONTAL") {
+      frame.primaryAxisSizingMode = "FIXED";
+    } else if (frame.layoutMode === "VERTICAL") {
+      frame.counterAxisSizingMode = "FIXED";
+    }
+    frame.layoutAlign = "STRETCH";
+    return frame;
+  }
+
   function docSeparator(): RectangleNode {
     var line = figma.createRectangle();
     line.name = "Separator";
@@ -349,7 +369,7 @@ export function createButtonDocsPage(kit: UiKit): FrameNode {
 
   function docExampleCard(): FrameNode {
     var card = makeFrame("Example", "HORIZONTAL", 0, 48, 48);
-    card.layoutAlign = "STRETCH";
+    stretchX(card);
     card.primaryAxisAlignItems = "CENTER";
     card.counterAxisAlignItems = "CENTER";
     card.cornerRadius = 32;
@@ -368,7 +388,7 @@ export function createButtonDocsPage(kit: UiKit): FrameNode {
     card.appendChild(phone);
 
     var status = makeFrame("Status", "HORIZONTAL", 0);
-    status.layoutAlign = "STRETCH";
+    stretchX(status);
     status.primaryAxisAlignItems = "SPACE_BETWEEN";
     status.paddingLeft = status.paddingRight = 8;
     status.paddingBottom = 12;
@@ -398,14 +418,14 @@ export function createButtonDocsPage(kit: UiKit): FrameNode {
     phone.appendChild(status);
 
     var inner = makeFrame("Content", "VERTICAL", 24, 20);
-    inner.layoutAlign = "STRETCH";
+    stretchX(inner);
     inner.counterAxisAlignItems = "CENTER";
     inner.cornerRadius = 24;
-    inner.fills = fade(tokenPaint("muted", varMap), 0.4);
+    setFadedFills(inner, tokenPaint("muted", varMap), 0.4);
     phone.appendChild(inner);
 
     var intro = makeFrame("Intro", "VERTICAL", 8);
-    intro.layoutAlign = "STRETCH";
+    stretchX(intro);
     intro.counterAxisAlignItems = "CENTER";
     intro.fills = [];
     intro.appendChild(
@@ -455,7 +475,7 @@ export function createButtonDocsPage(kit: UiKit): FrameNode {
     inner.appendChild(glyph);
 
     var ready = makeFrame("Ready", "VERTICAL", 4);
-    ready.layoutAlign = "STRETCH";
+    stretchX(ready);
     ready.counterAxisAlignItems = "CENTER";
     ready.fills = [];
     ready.appendChild(
@@ -498,7 +518,7 @@ export function createButtonDocsPage(kit: UiKit): FrameNode {
 
   function docSpecRow(label: string, values: string[]): FrameNode {
     var row = makeFrame("Spec · " + label, "HORIZONTAL", 24);
-    row.layoutAlign = "STRETCH";
+    stretchX(row);
     row.counterAxisAlignItems = "MIN";
     row.paddingTop = 16;
     row.paddingBottom = 16;
@@ -523,6 +543,7 @@ export function createButtonDocsPage(kit: UiKit): FrameNode {
     row.appendChild(labelCell);
 
     var valueCell = makeFrame("Values", "VERTICAL", 2);
+    valueCell.counterAxisSizingMode = "FIXED";
     valueCell.layoutGrow = 1;
     valueCell.fills = [];
     for (var vi = 0; vi < values.length; vi++) {
@@ -559,7 +580,7 @@ export function createButtonDocsPage(kit: UiKit): FrameNode {
     // Header · logo + project name, then breadcrumb.
     var head = makeFrame("Page Header", "VERTICAL", 32);
     head.fills = [];
-    head.layoutAlign = "STRETCH";
+    stretchX(head);
     var brand = makeFrame("Brand", "HORIZONTAL", 16);
     brand.counterAxisAlignItems = "CENTER";
     brand.fills = [];
@@ -621,10 +642,10 @@ export function createButtonDocsPage(kit: UiKit): FrameNode {
     head.appendChild(crumb);
     page.appendChild(head);
 
-    // Hero · preview + title + link.
+    // Hero · preview + title + description.
     var hero = makeFrame("Hero", "VERTICAL", 24);
     hero.fills = [];
-    hero.layoutAlign = "STRETCH";
+    stretchX(hero);
     hero.counterAxisAlignItems = "CENTER";
     var previewCard = makeFrame("Preview Card", "HORIZONTAL", 0, 24, 24);
     previewCard.resize(192, 192);
@@ -640,7 +661,7 @@ export function createButtonDocsPage(kit: UiKit): FrameNode {
     hero.appendChild(previewCard);
 
     var heroText = makeFrame("Intro", "VERTICAL", 12);
-    heroText.layoutAlign = "STRETCH";
+    stretchX(heroText);
     heroText.counterAxisAlignItems = "CENTER";
     heroText.fills = [];
     heroText.appendChild(
@@ -666,13 +687,6 @@ export function createButtonDocsPage(kit: UiKit): FrameNode {
     );
     heroDescription.textAlignHorizontal = "CENTER";
     heroText.appendChild(heroDescription);
-    heroText.appendChild(
-      buttonPreview("Link", "Sm", {
-        label: "View component set",
-        rightIcon: true,
-        icon: "arrow-up-right",
-      }),
-    );
     hero.appendChild(heroText);
     page.appendChild(hero);
 
@@ -756,7 +770,7 @@ export function createButtonDocsPage(kit: UiKit): FrameNode {
     );
     var overviewGroups = makeFrame("Groups", "VERTICAL", 48);
     overviewGroups.fills = [];
-    overviewGroups.layoutAlign = "STRETCH";
+    stretchX(overviewGroups);
     overviewGroups.appendChild(docGroup("Sizes", sizes));
     overviewGroups.appendChild(docGroup("Types", types));
     overviewGroups.appendChild(docGroup("Label Types", labels));
@@ -801,7 +815,7 @@ export function createButtonDocsPage(kit: UiKit): FrameNode {
 
     var surfaces = makeFrame("Surfaces", "HORIZONTAL", 24);
     surfaces.fills = [];
-    surfaces.layoutAlign = "STRETCH";
+    stretchX(surfaces);
     surfaces.appendChild(surfacePrimary);
     surfaces.appendChild(surfaceSecondary);
     surfaces.appendChild(surfaceMuted);
@@ -817,7 +831,7 @@ export function createButtonDocsPage(kit: UiKit): FrameNode {
 
     // Specs.
     var specs = makeFrame("Specs", "VERTICAL", 0);
-    specs.layoutAlign = "STRETCH";
+    stretchX(specs);
     specs.fills = [];
     specs.appendChild(docSeparator());
     var specRows: Array<{ label: string; values: string[] }> = [
