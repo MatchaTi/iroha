@@ -289,7 +289,7 @@ token-importer/
 │       ├── components/          # Button, Badge, and grouped UI builders
 │       ├── sections/            # Token sections + component-library sections
 │       ├── screens/             # Token-driven product mockups (future use)
-│       └── docs/                # Button docs + legacy snapshot gallery
+│       └── docs/                # Component docs + scaffold + legacy snapshot gallery
 ├── code.js                      # Bundled plugin entry point used by manifest.json
 ├── ui.html                      # Paste / open-bundle interface
 ├── manifest.json                # Figma plugin manifest

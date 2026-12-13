@@ -421,6 +421,34 @@
     return { comps: btnComps, map: btnCompMap };
   }
 
+  // src/lib/shadows.ts
+  function makeShadows(config, factor) {
+    if (!config)
+      return [];
+    var color = parseColor(config.color || "#000000");
+    color.a = typeof config.opacity === "number" ? config.opacity : 0.1;
+    var base = {
+      x: typeof config.x === "number" ? config.x : 0,
+      y: typeof config.y === "number" ? config.y : 4,
+      blur: typeof config.blur === "number" ? config.blur : 6,
+      spread: typeof config.spread === "number" ? config.spread : -1
+    };
+    return [
+      {
+        type: "DROP_SHADOW",
+        color,
+        offset: {
+          x: Math.round(base.x * factor),
+          y: Math.round(base.y * factor)
+        },
+        radius: Math.max(Math.round(base.blur * factor), 0),
+        spread: Math.round(base.spread * factor),
+        visible: true,
+        blendMode: "NORMAL"
+      }
+    ];
+  }
+
   // src/lib/icons.ts
   function makeGlyph(name, data, hex, size) {
     var v = figma.createVector();
@@ -486,96 +514,12 @@
     return node;
   }
 
-  // src/lib/shapes.ts
-  function makeBox(name, width, height, paints, radius, strokes) {
-    var r = figma.createRectangle();
-    r.name = name;
-    r.resize(Math.max(width, 0.01), Math.max(height, 0.01));
-    r.cornerRadius = radius || 0;
-    r.fills = paints;
-    if (strokes && strokes.length) {
-      r.strokes = strokes;
-      r.strokeWeight = 1;
-      r.strokeAlign = "INSIDE";
-    } else {
-      r.strokes = [];
-    }
-    return r;
-  }
-  function makeCircle(name, size, paints, strokes) {
-    var e = figma.createEllipse();
-    e.name = name;
-    e.resize(size, size);
-    e.fills = paints;
-    if (strokes && strokes.length) {
-      e.strokes = strokes;
-      e.strokeWeight = 1;
-      e.strokeAlign = "INSIDE";
-    } else {
-      e.strokes = [];
-    }
-    return e;
-  }
-
-  // src/lib/shadows.ts
-  function makeShadows(config, factor) {
-    if (!config)
-      return [];
-    var color = parseColor(config.color || "#000000");
-    color.a = typeof config.opacity === "number" ? config.opacity : 0.1;
-    var base = {
-      x: typeof config.x === "number" ? config.x : 0,
-      y: typeof config.y === "number" ? config.y : 4,
-      blur: typeof config.blur === "number" ? config.blur : 6,
-      spread: typeof config.spread === "number" ? config.spread : -1
-    };
-    return [
-      {
-        type: "DROP_SHADOW",
-        color,
-        offset: {
-          x: Math.round(base.x * factor),
-          y: Math.round(base.y * factor)
-        },
-        radius: Math.max(Math.round(base.blur * factor), 0),
-        spread: Math.round(base.spread * factor),
-        visible: true,
-        blendMode: "NORMAL"
-      }
-    ];
-  }
-
-  // src/importer/docs/button-docs.ts
-  function createButtonDocsPage(kit) {
+  // src/importer/docs/button-elements.ts
+  function createButtonElements(kit) {
     var varMap = kit.varMap;
-    var sansFamily = kit.sansFamily;
-    var sansMediumFamily = kit.sansMediumFamily;
-    var sansMediumStyle = kit.sansMediumStyle;
-    var projectName = kit.projectName;
     var radiusPx = kit.radiusPx;
-    var shadow = kit.shadow;
     var btnComps = kit.btnComps;
     var btnCompMap = kit.btnCompMap;
-    function irohaLogo(size) {
-      var wrap = makeFrame("Iroha Logo", "NONE");
-      wrap.resize(size, size);
-      wrap.fills = [];
-      wrap.clipsContent = false;
-      var s = size * 0.62;
-      var offsets = [
-        { x: size * 0.02, y: size * 0.02, o: 0.3 },
-        { x: size * 0.19, y: size * 0.19, o: 0.6 },
-        { x: size * 0.36, y: size * 0.36, o: 1 }
-      ];
-      for (var li = 0;li < offsets.length; li++) {
-        var sq = makeBox("Square " + (li + 1), s, s, tokenPaint("primary", varMap), size * 0.12);
-        queueFadedFills(sq, offsets[li].o);
-        sq.x = offsets[li].x;
-        sq.y = offsets[li].y;
-        wrap.appendChild(sq);
-      }
-      return wrap;
-    }
     function findButtonComponent(variant, size) {
       var mapped = btnCompMap[variant + "|" + size];
       if (mapped)
@@ -672,110 +616,262 @@
       wrap.appendChild(icon);
       return wrap;
     }
-    function docTile(label, preview, size) {
-      var tile = makeFrame("Tile · " + label, "VERTICAL", 12);
-      tile.fills = [];
-      var box = makeFrame("Preview · " + label, "HORIZONTAL", 0, 24, 24);
-      box.resize(size, size);
-      box.primaryAxisSizingMode = "FIXED";
-      box.counterAxisSizingMode = "FIXED";
-      box.primaryAxisAlignItems = "CENTER";
-      box.counterAxisAlignItems = "CENTER";
-      box.cornerRadius = 24;
-      setFadedFills(box, tokenPaint("muted", varMap), 0.3);
-      box.strokes = tokenPaint("border", varMap);
-      box.strokeWeight = 1;
-      box.strokeAlign = "INSIDE";
-      box.appendChild(preview);
-      tile.appendChild(box);
-      tile.appendChild(makeTokenText(label, 14, "Regular", "foreground", varMap, "Label", sansFamily));
-      return tile;
+    return {
+      findButtonComponent,
+      setInstanceLabel,
+      buttonMetric,
+      buttonInstance,
+      buttonPreview
+    };
+  }
+
+  // src/lib/shapes.ts
+  function makeBox(name, width, height, paints, radius, strokes) {
+    var r = figma.createRectangle();
+    r.name = name;
+    r.resize(Math.max(width, 0.01), Math.max(height, 0.01));
+    r.cornerRadius = radius || 0;
+    r.fills = paints;
+    if (strokes && strokes.length) {
+      r.strokes = strokes;
+      r.strokeWeight = 1;
+      r.strokeAlign = "INSIDE";
+    } else {
+      r.strokes = [];
     }
-    function docGrid(rows) {
-      var grid = makeFrame("Grid", "VERTICAL", 24);
-      grid.fills = [];
-      stretchX(grid);
-      for (var ri = 0;ri < rows.length; ri++)
-        grid.appendChild(rows[ri]);
-      return grid;
+    return r;
+  }
+  function makeCircle(name, size, paints, strokes) {
+    var e = figma.createEllipse();
+    e.name = name;
+    e.resize(size, size);
+    e.fills = paints;
+    if (strokes && strokes.length) {
+      e.strokes = strokes;
+      e.strokeWeight = 1;
+      e.strokeAlign = "INSIDE";
+    } else {
+      e.strokes = [];
     }
-    function docRow(tiles) {
-      var row = makeFrame("Row", "HORIZONTAL", 24);
-      row.fills = [];
-      row.counterAxisAlignItems = "MIN";
-      for (var ti = 0;ti < tiles.length; ti++)
-        row.appendChild(tiles[ti]);
-      return row;
+    return e;
+  }
+
+  // src/importer/docs/scaffold.ts
+  function stretchX(frame) {
+    if (frame.layoutMode === "HORIZONTAL") {
+      frame.primaryAxisSizingMode = "FIXED";
+    } else if (frame.layoutMode === "VERTICAL") {
+      frame.counterAxisSizingMode = "FIXED";
     }
-    function docGroup(title, content) {
-      var group = makeFrame("Group · " + title, "VERTICAL", 16);
-      group.fills = [];
-      stretchX(group);
-      group.appendChild(makeTokenText(title, 18, sansMediumStyle, "foreground", varMap, "Group Title", sansMediumFamily));
-      group.appendChild(content);
-      return group;
+    frame.layoutAlign = "STRETCH";
+    return frame;
+  }
+  function irohaLogo(kit, size) {
+    var varMap = kit.varMap;
+    var wrap = makeFrame("Iroha Logo", "NONE");
+    wrap.resize(size, size);
+    wrap.fills = [];
+    wrap.clipsContent = false;
+    var s = size * 0.62;
+    var offsets = [
+      { x: size * 0.02, y: size * 0.02, o: 0.3 },
+      { x: size * 0.19, y: size * 0.19, o: 0.6 },
+      { x: size * 0.36, y: size * 0.36, o: 1 }
+    ];
+    for (var li = 0;li < offsets.length; li++) {
+      var sq = makeBox("Square " + (li + 1), s, s, tokenPaint("primary", varMap), size * 0.12);
+      queueFadedFills(sq, offsets[li].o);
+      sq.x = offsets[li].x;
+      sq.y = offsets[li].y;
+      wrap.appendChild(sq);
     }
-    function docSection(title, description, content) {
-      var section = makeFrame("Section · " + title, "VERTICAL", 32);
-      section.fills = [];
-      stretchX(section);
-      var head = makeFrame("Header", "VERTICAL", 4);
-      head.fills = [];
-      head.appendChild(makeTokenText(title, 24, sansMediumStyle, "foreground", varMap, "Section Title", sansMediumFamily));
-      if (description) {
-        head.appendChild(makeTokenText(description, 14, "Regular", "foreground", varMap, "Section Description", sansFamily));
-      }
-      section.appendChild(head);
-      for (var ci = 0;ci < content.length; ci++)
-        section.appendChild(content[ci]);
-      return section;
+    return wrap;
+  }
+  function docTile(kit, label, preview, size) {
+    var varMap = kit.varMap;
+    var sansFamily = kit.sansFamily;
+    var tile = makeFrame("Tile · " + label, "VERTICAL", 12);
+    tile.fills = [];
+    var box = makeFrame("Preview · " + label, "HORIZONTAL", 0, 24, 24);
+    box.resize(size, size);
+    box.primaryAxisSizingMode = "FIXED";
+    box.counterAxisSizingMode = "FIXED";
+    box.primaryAxisAlignItems = "CENTER";
+    box.counterAxisAlignItems = "CENTER";
+    box.cornerRadius = 24;
+    setFadedFills(box, tokenPaint("muted", varMap), 0.3);
+    box.strokes = tokenPaint("border", varMap);
+    box.strokeWeight = 1;
+    box.strokeAlign = "INSIDE";
+    box.appendChild(preview);
+    tile.appendChild(box);
+    tile.appendChild(makeTokenText(label, 14, "Regular", "foreground", varMap, "Label", sansFamily));
+    return tile;
+  }
+  function docGrid(rows) {
+    var grid = makeFrame("Grid", "VERTICAL", 24);
+    grid.fills = [];
+    stretchX(grid);
+    for (var ri = 0;ri < rows.length; ri++)
+      grid.appendChild(rows[ri]);
+    return grid;
+  }
+  function docRow(tiles) {
+    var row = makeFrame("Row", "HORIZONTAL", 24);
+    row.fills = [];
+    row.counterAxisAlignItems = "MIN";
+    for (var ti = 0;ti < tiles.length; ti++)
+      row.appendChild(tiles[ti]);
+    return row;
+  }
+  function docGroup(kit, title, content) {
+    var group = makeFrame("Group · " + title, "VERTICAL", 16);
+    group.fills = [];
+    stretchX(group);
+    group.appendChild(makeTokenText(title, 18, kit.sansMediumStyle, "foreground", kit.varMap, "Group Title", kit.sansMediumFamily));
+    group.appendChild(content);
+    return group;
+  }
+  function docSection(kit, title, description, content) {
+    var section = makeFrame("Section · " + title, "VERTICAL", 32);
+    section.fills = [];
+    stretchX(section);
+    var head = makeFrame("Header", "VERTICAL", 4);
+    head.fills = [];
+    head.appendChild(makeTokenText(title, 24, kit.sansMediumStyle, "foreground", kit.varMap, "Section Title", kit.sansMediumFamily));
+    if (description) {
+      head.appendChild(makeTokenText(description, 14, "Regular", "foreground", kit.varMap, "Section Description", kit.sansFamily));
     }
-    function applyDocLineHeights(root) {
-      var lineBySize = {
-        "12": 16,
-        "14": 20,
-        "16": 24,
-        "18": 28,
-        "24": 32,
-        "40": 60
-      };
-      function walk(node) {
-        if (node.type === "INSTANCE")
-          return;
-        if (node.type === "TEXT") {
-          var size = node.fontSize;
-          if (typeof size === "number") {
-            var line = lineBySize[String(size)];
-            if (line)
-              node.lineHeight = { unit: "PIXELS", value: line };
-          }
-          return;
+    section.appendChild(head);
+    for (var ci = 0;ci < content.length; ci++)
+      section.appendChild(content[ci]);
+    return section;
+  }
+  function applyDocLineHeights(root) {
+    var lineBySize = {
+      "12": 16,
+      "14": 20,
+      "16": 24,
+      "18": 28,
+      "24": 32,
+      "40": 60
+    };
+    function walk(node) {
+      if (node.type === "INSTANCE")
+        return;
+      if (node.type === "TEXT") {
+        var size = node.fontSize;
+        if (typeof size === "number") {
+          var line = lineBySize[String(size)];
+          if (line)
+            node.lineHeight = { unit: "PIXELS", value: line };
         }
-        if ("children" in node) {
-          var kids = node.children;
-          for (var ki = 0;ki < kids.length; ki++)
-            walk(kids[ki]);
-        }
+        return;
       }
-      walk(root);
-    }
-    function stretchX(frame) {
-      if (frame.layoutMode === "HORIZONTAL") {
-        frame.primaryAxisSizingMode = "FIXED";
-      } else if (frame.layoutMode === "VERTICAL") {
-        frame.counterAxisSizingMode = "FIXED";
+      if ("children" in node) {
+        var kids = node.children;
+        for (var ki = 0;ki < kids.length; ki++)
+          walk(kids[ki]);
       }
-      frame.layoutAlign = "STRETCH";
-      return frame;
     }
-    function docSeparator() {
-      var line = figma.createRectangle();
-      line.name = "Separator";
-      line.fills = tokenPaint("border", varMap);
-      line.resize(1120, 1);
-      line.layoutAlign = "STRETCH";
-      return line;
+    walk(root);
+  }
+  function docSeparator(kit) {
+    var line = figma.createRectangle();
+    line.name = "Separator";
+    line.fills = tokenPaint("border", kit.varMap);
+    line.resize(1120, 1);
+    line.layoutAlign = "STRETCH";
+    return line;
+  }
+  function docSpecRow(kit, label, values) {
+    var row = makeFrame("Spec · " + label, "HORIZONTAL", 24);
+    stretchX(row);
+    row.counterAxisAlignItems = "MIN";
+    row.paddingTop = 16;
+    row.paddingBottom = 16;
+    row.fills = [];
+    var labelCell = makeFrame("Label", "VERTICAL", 0);
+    labelCell.resize(240, 1);
+    labelCell.primaryAxisSizingMode = "AUTO";
+    labelCell.counterAxisSizingMode = "FIXED";
+    labelCell.fills = [];
+    labelCell.appendChild(makeTokenText(label, 14, "Regular", "foreground", kit.varMap, "Label", kit.sansFamily));
+    row.appendChild(labelCell);
+    var valueCell = makeFrame("Values", "VERTICAL", 2);
+    valueCell.counterAxisSizingMode = "FIXED";
+    valueCell.layoutGrow = 1;
+    valueCell.fills = [];
+    for (var vi = 0;vi < values.length; vi++) {
+      valueCell.appendChild(makeTokenText(values[vi], 14, "Regular", "foreground", kit.varMap, "Value", kit.sansFamily));
     }
+    row.appendChild(valueCell);
+    return row;
+  }
+  function createDocPage(kit, opts) {
+    var varMap = kit.varMap;
+    var page = makeFrame(kit.projectName + " · " + opts.breadcrumb + " Documentation", "VERTICAL", 60);
+    page.resize(1440, 1);
+    page.primaryAxisSizingMode = "AUTO";
+    page.counterAxisSizingMode = "FIXED";
+    page.counterAxisAlignItems = "MIN";
+    page.paddingLeft = page.paddingRight = 160;
+    page.paddingTop = page.paddingBottom = 128;
+    page.fills = tokenPaint("background", varMap);
+    var head = makeFrame("Page Header", "VERTICAL", 32);
+    head.fills = [];
+    stretchX(head);
+    var brand = makeFrame("Brand", "HORIZONTAL", 16);
+    brand.counterAxisAlignItems = "CENTER";
+    brand.fills = [];
+    brand.appendChild(irohaLogo(kit, 64));
+    brand.appendChild(makeTokenText(kit.projectName + " Design System", 24, kit.sansMediumStyle, "foreground", varMap, "Project", kit.sansMediumFamily));
+    head.appendChild(brand);
+    var crumb = makeFrame("Breadcrumb", "HORIZONTAL", 10);
+    crumb.counterAxisAlignItems = "CENTER";
+    crumb.fills = [];
+    crumb.appendChild(makeTokenText(kit.projectName, 14, "Regular", "muted-foreground", varMap, "Root", kit.sansFamily));
+    crumb.appendChild(makeIcon("chevron-right", tokenHex("muted-foreground", "#737373"), 14));
+    crumb.appendChild(makeTokenText("Components", 14, "Regular", "muted-foreground", varMap, "Section", kit.sansFamily));
+    crumb.appendChild(makeIcon("chevron-right", tokenHex("muted-foreground", "#737373"), 14));
+    crumb.appendChild(makeTokenText(opts.breadcrumb, 14, "Regular", "foreground", varMap, "Current", kit.sansFamily));
+    head.appendChild(crumb);
+    page.appendChild(head);
+    var hero = makeFrame("Hero", "VERTICAL", 24);
+    hero.fills = [];
+    stretchX(hero);
+    hero.counterAxisAlignItems = "CENTER";
+    var previewCard = makeFrame("Preview Card", "HORIZONTAL", 0, 24, 24);
+    previewCard.resize(192, 192);
+    previewCard.primaryAxisSizingMode = "FIXED";
+    previewCard.counterAxisSizingMode = "FIXED";
+    previewCard.primaryAxisAlignItems = "CENTER";
+    previewCard.counterAxisAlignItems = "CENTER";
+    previewCard.cornerRadius = 32;
+    previewCard.fills = tokenPaint("secondary", varMap);
+    previewCard.appendChild(opts.preview);
+    hero.appendChild(previewCard);
+    var heroText = makeFrame("Intro", "VERTICAL", 12);
+    stretchX(heroText);
+    heroText.counterAxisAlignItems = "CENTER";
+    heroText.fills = [];
+    heroText.appendChild(makeTokenText(opts.title, 40, kit.sansMediumStyle, "foreground", varMap, "Title", kit.sansMediumFamily));
+    var heroDescription = makeWrappedText(opts.description, 16, "Regular", "foreground", varMap, 500, "Description", kit.sansFamily);
+    heroDescription.textAlignHorizontal = "CENTER";
+    heroText.appendChild(heroDescription);
+    hero.appendChild(heroText);
+    page.appendChild(hero);
+    return page;
+  }
+
+  // src/importer/docs/button-docs.ts
+  function createButtonDocsPage(kit) {
+    var varMap = kit.varMap;
+    var sansFamily = kit.sansFamily;
+    var sansMediumFamily = kit.sansMediumFamily;
+    var sansMediumStyle = kit.sansMediumStyle;
+    var shadow = kit.shadow;
+    var btns = createButtonElements(kit);
     function docExampleCard() {
       var card = makeFrame("Example", "HORIZONTAL", 0, 48, 48);
       stretchX(card);
@@ -833,7 +929,7 @@
       ready.appendChild(makeTokenText("You're ready to go", 16, sansMediumStyle, "foreground", varMap, "Ready Title", sansMediumFamily));
       ready.appendChild(makeTokenText("Tap the button below to continue.", 12, "Regular", "muted-foreground", varMap, "Ready Description", sansFamily));
       inner.appendChild(ready);
-      var cta = buttonInstance("Default", "Default", "Get started");
+      var cta = btns.buttonInstance("Default", "Default", "Get started");
       if (cta) {
         try {
           cta.primaryAxisSizingMode = "FIXED";
@@ -843,110 +939,43 @@
       }
       return card;
     }
-    function docSpecRow(label, values) {
-      var row = makeFrame("Spec · " + label, "HORIZONTAL", 24);
-      stretchX(row);
-      row.counterAxisAlignItems = "MIN";
-      row.paddingTop = 16;
-      row.paddingBottom = 16;
-      row.fills = [];
-      var labelCell = makeFrame("Label", "VERTICAL", 0);
-      labelCell.resize(240, 1);
-      labelCell.primaryAxisSizingMode = "AUTO";
-      labelCell.counterAxisSizingMode = "FIXED";
-      labelCell.fills = [];
-      labelCell.appendChild(makeTokenText(label, 14, "Regular", "foreground", varMap, "Label", sansFamily));
-      row.appendChild(labelCell);
-      var valueCell = makeFrame("Values", "VERTICAL", 2);
-      valueCell.counterAxisSizingMode = "FIXED";
-      valueCell.layoutGrow = 1;
-      valueCell.fills = [];
-      for (var vi = 0;vi < values.length; vi++) {
-        valueCell.appendChild(makeTokenText(values[vi], 14, "Regular", "foreground", varMap, "Value", sansFamily));
-      }
-      row.appendChild(valueCell);
-      return row;
-    }
     function buildButtonDocsPage() {
-      var page = makeFrame(projectName + " · Button Documentation", "VERTICAL", 60);
-      page.resize(1440, 1);
-      page.primaryAxisSizingMode = "AUTO";
-      page.counterAxisSizingMode = "FIXED";
-      page.counterAxisAlignItems = "MIN";
-      page.paddingLeft = page.paddingRight = 160;
-      page.paddingTop = page.paddingBottom = 128;
-      page.fills = tokenPaint("background", varMap);
-      var head = makeFrame("Page Header", "VERTICAL", 32);
-      head.fills = [];
-      stretchX(head);
-      var brand = makeFrame("Brand", "HORIZONTAL", 16);
-      brand.counterAxisAlignItems = "CENTER";
-      brand.fills = [];
-      brand.appendChild(irohaLogo(64));
-      brand.appendChild(makeTokenText(projectName + " Design System", 24, sansMediumStyle, "foreground", varMap, "Project", sansMediumFamily));
-      head.appendChild(brand);
-      var crumb = makeFrame("Breadcrumb", "HORIZONTAL", 10);
-      crumb.counterAxisAlignItems = "CENTER";
-      crumb.fills = [];
-      crumb.appendChild(makeTokenText(projectName, 14, "Regular", "muted-foreground", varMap, "Root", sansFamily));
-      crumb.appendChild(makeIcon("chevron-right", tokenHex("muted-foreground", "#737373"), 14));
-      crumb.appendChild(makeTokenText("Components", 14, "Regular", "muted-foreground", varMap, "Section", sansFamily));
-      crumb.appendChild(makeIcon("chevron-right", tokenHex("muted-foreground", "#737373"), 14));
-      crumb.appendChild(makeTokenText("Button", 14, "Regular", "foreground", varMap, "Current", sansFamily));
-      head.appendChild(crumb);
-      page.appendChild(head);
-      var hero = makeFrame("Hero", "VERTICAL", 24);
-      hero.fills = [];
-      stretchX(hero);
-      hero.counterAxisAlignItems = "CENTER";
-      var previewCard = makeFrame("Preview Card", "HORIZONTAL", 0, 24, 24);
-      previewCard.resize(192, 192);
-      previewCard.primaryAxisSizingMode = "FIXED";
-      previewCard.counterAxisSizingMode = "FIXED";
-      previewCard.primaryAxisAlignItems = "CENTER";
-      previewCard.counterAxisAlignItems = "CENTER";
-      previewCard.cornerRadius = 32;
-      previewCard.fills = tokenPaint("secondary", varMap);
-      previewCard.appendChild(buttonPreview("Default", "Default", { label: "Button" }));
-      hero.appendChild(previewCard);
-      var heroText = makeFrame("Intro", "VERTICAL", 12);
-      stretchX(heroText);
-      heroText.counterAxisAlignItems = "CENTER";
-      heroText.fills = [];
-      heroText.appendChild(makeTokenText("Buttons", 40, sansMediumStyle, "foreground", varMap, "Title", sansMediumFamily));
-      var heroDescription = makeWrappedText("A button is an interactive element that triggers an action.", 16, "Regular", "foreground", varMap, 500, "Description", sansFamily);
-      heroDescription.textAlignHorizontal = "CENTER";
-      heroText.appendChild(heroDescription);
-      hero.appendChild(heroText);
-      page.appendChild(hero);
-      page.appendChild(docSeparator());
+      var page = createDocPage(kit, {
+        breadcrumb: "Button",
+        title: "Buttons",
+        description: "A button is an interactive element that triggers an action.",
+        preview: btns.buttonPreview("Default", "Default", {
+          label: "Button"
+        })
+      });
+      page.appendChild(docSeparator(kit));
       var tileSmall = 357.33;
       var tileTiny = 262;
       var sizes = docGrid([
         docRow([
-          docTile("Large", buttonPreview("Default", "Lg"), tileSmall),
-          docTile("Medium", buttonPreview("Default", "Default"), tileSmall),
-          docTile("Small", buttonPreview("Default", "Sm"), tileSmall)
+          docTile(kit, "Large", btns.buttonPreview("Default", "Lg"), tileSmall),
+          docTile(kit, "Medium", btns.buttonPreview("Default", "Default"), tileSmall),
+          docTile(kit, "Small", btns.buttonPreview("Default", "Sm"), tileSmall)
         ])
       ]);
       var types = docGrid([
         docRow([
-          docTile("Primary", buttonPreview("Default", "Default"), tileSmall),
-          docTile("Secondary", buttonPreview("Secondary", "Default"), tileSmall),
-          docTile("Outline", buttonPreview("Outline", "Default"), tileSmall)
+          docTile(kit, "Primary", btns.buttonPreview("Default", "Default"), tileSmall),
+          docTile(kit, "Secondary", btns.buttonPreview("Secondary", "Default"), tileSmall),
+          docTile(kit, "Outline", btns.buttonPreview("Outline", "Default"), tileSmall)
         ]),
         docRow([
-          docTile("Ghost", buttonPreview("Ghost", "Default"), tileSmall),
-          docTile("Destructive", buttonPreview("Destructive", "Default"), tileSmall),
-          docTile("Link", buttonPreview("Link", "Default"), tileSmall)
+          docTile(kit, "Ghost", btns.buttonPreview("Ghost", "Default"), tileSmall),
+          docTile(kit, "Destructive", btns.buttonPreview("Destructive", "Default"), tileSmall),
+          docTile(kit, "Link", btns.buttonPreview("Link", "Default"), tileSmall)
         ])
       ]);
       var labels = docGrid([
         docRow([
-          docTile("Text", buttonPreview("Default", "Default"), tileTiny),
-          docTile("Left icon + text", buttonPreview("Default", "Default", { leftIcon: true }), tileTiny),
-          docTile("Right icon + text", buttonPreview("Default", "Default", { rightIcon: true }), tileTiny),
-          docTile("Icon", buttonPreview("Default", "Default", { iconOnly: true }), tileTiny)
+          docTile(kit, "Text", btns.buttonPreview("Default", "Default"), tileTiny),
+          docTile(kit, "Left icon + text", btns.buttonPreview("Default", "Default", { leftIcon: true }), tileTiny),
+          docTile(kit, "Right icon + text", btns.buttonPreview("Default", "Default", { rightIcon: true }), tileTiny),
+          docTile(kit, "Icon", btns.buttonPreview("Default", "Default", { iconOnly: true }), tileTiny)
         ])
       ]);
       var statesHead = makeFrame("States", "VERTICAL", 16);
@@ -954,21 +983,21 @@
       statesHead.appendChild(makeTokenText("States", 14, sansMediumStyle, "foreground", varMap, "States", sansMediumFamily));
       statesHead.appendChild(docGrid([
         docRow([
-          docTile("Active", buttonPreview("Default", "Default"), tileSmall),
-          docTile("Hover", buttonPreview("Default", "Default", { hover: true }), tileSmall),
-          docTile("Disabled", buttonPreview("Default", "Default", { disabled: true }), tileSmall)
+          docTile(kit, "Active", btns.buttonPreview("Default", "Default"), tileSmall),
+          docTile(kit, "Hover", btns.buttonPreview("Default", "Default", { hover: true }), tileSmall),
+          docTile(kit, "Disabled", btns.buttonPreview("Default", "Default", { disabled: true }), tileSmall)
         ])
       ]));
       var overviewGroups = makeFrame("Groups", "VERTICAL", 48);
       overviewGroups.fills = [];
       stretchX(overviewGroups);
-      overviewGroups.appendChild(docGroup("Sizes", sizes));
-      overviewGroups.appendChild(docGroup("Types", types));
-      overviewGroups.appendChild(docGroup("Label Types", labels));
-      overviewGroups.appendChild(docGroup("Interactions", statesHead));
-      page.appendChild(docSection("Overview", null, [overviewGroups]));
-      page.appendChild(docSeparator());
-      page.appendChild(docSection("Example", null, [docExampleCard()]));
+      overviewGroups.appendChild(docGroup(kit, "Sizes", sizes));
+      overviewGroups.appendChild(docGroup(kit, "Types", types));
+      overviewGroups.appendChild(docGroup(kit, "Label Types", labels));
+      overviewGroups.appendChild(docGroup(kit, "Interactions", statesHead));
+      page.appendChild(docSection(kit, "Overview", null, [overviewGroups]));
+      page.appendChild(docSeparator(kit));
+      page.appendChild(docSection(kit, "Example", null, [docExampleCard()]));
       var surfacePrimary = makeFrame("Surface · Primary", "HORIZONTAL", 0);
       surfacePrimary.resize(tileSmall, tileSmall);
       surfacePrimary.primaryAxisSizingMode = "FIXED";
@@ -977,7 +1006,7 @@
       surfacePrimary.counterAxisAlignItems = "CENTER";
       surfacePrimary.cornerRadius = 24;
       surfacePrimary.fills = tokenPaint("primary", varMap);
-      surfacePrimary.appendChild(buttonPreview("Secondary", "Default"));
+      surfacePrimary.appendChild(btns.buttonPreview("Secondary", "Default"));
       var surfaceSecondary = makeFrame("Surface · Secondary", "HORIZONTAL", 0);
       surfaceSecondary.resize(tileSmall, tileSmall);
       surfaceSecondary.primaryAxisSizingMode = "FIXED";
@@ -986,7 +1015,7 @@
       surfaceSecondary.counterAxisAlignItems = "CENTER";
       surfaceSecondary.cornerRadius = 24;
       surfaceSecondary.fills = tokenPaint("secondary", varMap);
-      surfaceSecondary.appendChild(buttonPreview("Default", "Default"));
+      surfaceSecondary.appendChild(btns.buttonPreview("Default", "Default"));
       var surfaceMuted = makeFrame("Surface · Muted", "HORIZONTAL", 0);
       surfaceMuted.resize(tileSmall, tileSmall);
       surfaceMuted.primaryAxisSizingMode = "FIXED";
@@ -995,19 +1024,19 @@
       surfaceMuted.counterAxisAlignItems = "CENTER";
       surfaceMuted.cornerRadius = 24;
       surfaceMuted.fills = tokenPaint("muted", varMap);
-      surfaceMuted.appendChild(buttonPreview("Outline", "Default"));
+      surfaceMuted.appendChild(btns.buttonPreview("Outline", "Default"));
       var surfaces = makeFrame("Surfaces", "HORIZONTAL", 24);
       surfaces.fills = [];
       stretchX(surfaces);
       surfaces.appendChild(surfacePrimary);
       surfaces.appendChild(surfaceSecondary);
       surfaces.appendChild(surfaceMuted);
-      page.appendChild(docSection("On surfaces", "The same button adapts to the surface it sits on.", [surfaces]));
-      page.appendChild(docSeparator());
+      page.appendChild(docSection(kit, "On surfaces", "The same button adapts to the surface it sits on.", [surfaces]));
+      page.appendChild(docSeparator(kit));
       var specs = makeFrame("Specs", "VERTICAL", 0);
       stretchX(specs);
       specs.fills = [];
-      specs.appendChild(docSeparator());
+      specs.appendChild(docSeparator(kit));
       var specRows = [
         { label: "Sizes", values: ["Large", "Medium", "Small", "Icon"] },
         {
@@ -1030,14 +1059,420 @@
         { label: "Icon", values: ["True", "False"] }
       ];
       for (var sri = 0;sri < specRows.length; sri++) {
-        specs.appendChild(docSpecRow(specRows[sri].label, specRows[sri].values));
-        specs.appendChild(docSeparator());
+        specs.appendChild(docSpecRow(kit, specRows[sri].label, specRows[sri].values));
+        specs.appendChild(docSeparator(kit));
       }
-      page.appendChild(docSection("Specs", null, [specs]));
+      page.appendChild(docSection(kit, "Specs", null, [specs]));
       applyDocLineHeights(page);
       return page;
     }
     return buildButtonDocsPage();
+  }
+
+  // src/importer/docs/button-group-docs.ts
+  var SEGMENT_RADIUS = 32;
+  function visibleNode(node) {
+    if (node.type === "FRAME" && node.name === "Button with icon" && "children" in node) {
+      for (var i = 0;i < node.children.length; i++) {
+        var child = node.children[i];
+        if (child.type === "INSTANCE")
+          return child;
+      }
+    }
+    return node;
+  }
+  function applySegment(node, first, last, vertical) {
+    var target = visibleNode(node);
+    var shape = target;
+    try {
+      if (vertical) {
+        shape.topLeftRadius = first ? SEGMENT_RADIUS : 0;
+        shape.topRightRadius = first ? SEGMENT_RADIUS : 0;
+        shape.bottomLeftRadius = last ? SEGMENT_RADIUS : 0;
+        shape.bottomRightRadius = last ? SEGMENT_RADIUS : 0;
+      } else {
+        shape.topLeftRadius = first ? SEGMENT_RADIUS : 0;
+        shape.bottomLeftRadius = first ? SEGMENT_RADIUS : 0;
+        shape.topRightRadius = last ? SEGMENT_RADIUS : 0;
+        shape.bottomRightRadius = last ? SEGMENT_RADIUS : 0;
+      }
+    } catch (e) {
+      try {
+        target.cornerRadius = first || last ? SEGMENT_RADIUS : 0;
+      } catch (e2) {}
+    }
+    if (first)
+      return;
+    if (!("strokes" in target) || !target.strokes.length)
+      return;
+    var strokes = target;
+    try {
+      if (vertical) {
+        strokes.strokeTopWeight = 0;
+      } else {
+        strokes.strokeLeftWeight = 0;
+      }
+    } catch (e) {}
+  }
+  function groupText(kit, label) {
+    var box = makeFrame("Button Group Text", "HORIZONTAL", 0);
+    box.primaryAxisAlignItems = "CENTER";
+    box.counterAxisAlignItems = "CENTER";
+    box.paddingLeft = box.paddingRight = 10;
+    box.minHeight = 36;
+    box.fills = tokenPaint("muted", kit.varMap);
+    box.strokes = tokenPaint("border", kit.varMap);
+    box.strokeWeight = 1;
+    box.strokeAlign = "INSIDE";
+    box.appendChild(makeTokenText(label, 14, "Regular", "foreground", kit.varMap, "Label", kit.sansFamily));
+    return box;
+  }
+  function groupSeparator(kit) {
+    var line = figma.createRectangle();
+    line.name = "Button Group Separator";
+    line.resize(1, 36);
+    line.fills = tokenPaint("input", kit.varMap);
+    return line;
+  }
+  function buttonGroup(kit, btns, orientation, items) {
+    var vertical = orientation === "vertical";
+    var group = makeFrame("Button Group", vertical ? "VERTICAL" : "HORIZONTAL", 0);
+    group.primaryAxisSizingMode = "AUTO";
+    group.counterAxisSizingMode = "AUTO";
+    group.primaryAxisAlignItems = "MIN";
+    group.counterAxisAlignItems = "CENTER";
+    group.fills = [];
+    var nodes = [];
+    for (var i = 0;i < items.length; i++) {
+      var item = items[i];
+      if (item.kind === "button") {
+        nodes.push(btns.buttonPreview(item.variant || "Default", item.size || "Default", item.options || {}));
+      } else if (item.kind === "text") {
+        nodes.push(groupText(kit, item.label));
+      } else {
+        nodes.push(groupSeparator(kit));
+      }
+    }
+    for (var ni = 0;ni < nodes.length; ni++) {
+      applySegment(nodes[ni], ni === 0, ni === nodes.length - 1, vertical);
+      group.appendChild(nodes[ni]);
+    }
+    return group;
+  }
+  function createButtonGroupDocsPage(kit) {
+    var varMap = kit.varMap;
+    var sansFamily = kit.sansFamily;
+    var sansMediumFamily = kit.sansMediumFamily;
+    var sansMediumStyle = kit.sansMediumStyle;
+    var shadow = kit.shadow;
+    var btns = createButtonElements(kit);
+    function group(orientation, items) {
+      return buttonGroup(kit, btns, orientation, items);
+    }
+    function docExampleCard() {
+      var wrap = makeFrame("Example Wrap", "HORIZONTAL", 0);
+      stretchX(wrap);
+      wrap.primaryAxisAlignItems = "CENTER";
+      wrap.fills = [];
+      var card = makeFrame("Example", "VERTICAL", 0);
+      card.resize(448, 1);
+      card.primaryAxisSizingMode = "AUTO";
+      card.counterAxisSizingMode = "FIXED";
+      card.cornerRadius = 24;
+      card.fills = tokenPaint("background", varMap);
+      card.effects = makeShadows(shadow, 4);
+      card.clipsContent = true;
+      wrap.appendChild(card);
+      var header = makeFrame("Header", "HORIZONTAL", 0);
+      stretchX(header);
+      header.primaryAxisAlignItems = "SPACE_BETWEEN";
+      header.counterAxisAlignItems = "CENTER";
+      header.paddingLeft = header.paddingRight = 16;
+      header.paddingTop = header.paddingBottom = 16;
+      header.fills = [];
+      header.strokes = tokenPaint("border", varMap);
+      header.strokeAlign = "INSIDE";
+      header.strokeTopWeight = 0;
+      header.strokeRightWeight = 0;
+      header.strokeBottomWeight = 1;
+      header.strokeLeftWeight = 0;
+      var heading = makeFrame("Heading", "VERTICAL", 4);
+      heading.fills = [];
+      heading.appendChild(makeTokenText("Compose message", 16, sansMediumStyle, "foreground", varMap, "Title", sansMediumFamily));
+      heading.appendChild(makeTokenText("Draft saved just now", 12, "Regular", "muted-foreground", varMap, "Description", sansFamily));
+      header.appendChild(heading);
+      header.appendChild(btns.buttonPreview("Default", "Sm", {
+        label: "Send",
+        leftIcon: true,
+        icon: "arrow-right"
+      }));
+      card.appendChild(header);
+      var body = makeFrame("Body", "VERTICAL", 16, 16);
+      body.fills = [];
+      stretchX(body);
+      card.appendChild(body);
+      var toolbar = makeFrame("Toolbar", "HORIZONTAL", 8);
+      stretchX(toolbar);
+      toolbar.layoutWrap = "WRAP";
+      toolbar.counterAxisAlignItems = "CENTER";
+      toolbar.appendChild(group("horizontal", [
+        {
+          kind: "button",
+          variant: "Outline",
+          options: { iconOnly: true, icon: "plus" }
+        },
+        {
+          kind: "button",
+          variant: "Outline",
+          options: { iconOnly: true, icon: "minus" }
+        },
+        {
+          kind: "button",
+          variant: "Outline",
+          options: { iconOnly: true, icon: "x" }
+        }
+      ]));
+      toolbar.appendChild(group("horizontal", [
+        {
+          kind: "button",
+          variant: "Outline",
+          options: { iconOnly: true, icon: "chevron-left" }
+        },
+        {
+          kind: "button",
+          variant: "Outline",
+          options: { iconOnly: true, icon: "chevron-down" }
+        },
+        {
+          kind: "button",
+          variant: "Outline",
+          options: { iconOnly: true, icon: "chevron-right" }
+        }
+      ]));
+      toolbar.appendChild(btns.buttonPreview("Outline", "Default", {
+        iconOnly: true,
+        icon: "plus"
+      }));
+      body.appendChild(toolbar);
+      var message = makeFrame("Message", "VERTICAL", 0);
+      stretchX(message);
+      message.minHeight = 128;
+      message.cornerRadius = 16;
+      message.fills = tokenPaint("muted", varMap);
+      message.opacity = 0.4;
+      body.appendChild(message);
+      var footer = makeFrame("Footer", "HORIZONTAL", 0);
+      stretchX(footer);
+      footer.primaryAxisAlignItems = "MAX";
+      footer.fills = [];
+      footer.appendChild(group("horizontal", [
+        { kind: "button", variant: "Ghost", options: { label: "Discard" } },
+        {
+          kind: "button",
+          variant: "Default",
+          options: { label: "Send message" }
+        }
+      ]));
+      body.appendChild(footer);
+      return wrap;
+    }
+    function buildButtonGroupDocsPage() {
+      var page = createDocPage(kit, {
+        breadcrumb: "Button Group",
+        title: "Button Groups",
+        description: "A button group joins related actions into a single, compact control.",
+        preview: group("horizontal", [
+          { kind: "button", variant: "Outline", options: { label: "Cancel" } },
+          { kind: "button", variant: "Default", options: { label: "Save" } }
+        ])
+      });
+      page.appendChild(docSeparator(kit));
+      var tileSmall = 357.33;
+      var tileTiny = 262;
+      var orientations = docGrid([
+        docRow([
+          docTile(kit, "Horizontal", group("horizontal", [
+            { kind: "button", variant: "Outline", options: { label: "Left" } },
+            {
+              kind: "button",
+              variant: "Outline",
+              options: { label: "Middle" }
+            },
+            { kind: "button", variant: "Outline", options: { label: "Right" } }
+          ]), tileSmall),
+          docTile(kit, "Vertical", group("vertical", [
+            { kind: "button", variant: "Outline", options: { label: "Top" } },
+            {
+              kind: "button",
+              variant: "Outline",
+              options: { label: "Middle" }
+            },
+            {
+              kind: "button",
+              variant: "Outline",
+              options: { label: "Bottom" }
+            }
+          ]), tileSmall)
+        ])
+      ]);
+      var types = docGrid([
+        docRow([
+          docTile(kit, "Default", group("horizontal", [
+            { kind: "button", options: { label: "Left" } },
+            { kind: "button", options: { label: "Right" } }
+          ]), tileSmall),
+          docTile(kit, "Secondary", group("horizontal", [
+            {
+              kind: "button",
+              variant: "Secondary",
+              options: { label: "Left" }
+            },
+            {
+              kind: "button",
+              variant: "Secondary",
+              options: { label: "Right" }
+            }
+          ]), tileSmall),
+          docTile(kit, "Outline", group("horizontal", [
+            { kind: "button", variant: "Outline", options: { label: "Left" } },
+            { kind: "button", variant: "Outline", options: { label: "Right" } }
+          ]), tileSmall)
+        ])
+      ]);
+      var labels = docGrid([
+        docRow([
+          docTile(kit, "Text", group("horizontal", [
+            { kind: "button", variant: "Outline", options: { label: "One" } },
+            { kind: "button", variant: "Outline", options: { label: "Two" } }
+          ]), tileTiny),
+          docTile(kit, "Icon + text", group("horizontal", [
+            {
+              kind: "button",
+              variant: "Outline",
+              options: { label: "Attach", leftIcon: true, icon: "plus" }
+            },
+            {
+              kind: "button",
+              variant: "Outline",
+              options: { label: "Send", leftIcon: true, icon: "arrow-right" }
+            }
+          ]), tileTiny),
+          docTile(kit, "Icon", group("horizontal", [
+            {
+              kind: "button",
+              variant: "Outline",
+              options: { iconOnly: true, icon: "plus" }
+            },
+            {
+              kind: "button",
+              variant: "Outline",
+              options: { iconOnly: true, icon: "minus" }
+            },
+            {
+              kind: "button",
+              variant: "Outline",
+              options: { iconOnly: true, icon: "x" }
+            }
+          ]), tileTiny)
+        ])
+      ]);
+      var composition = docGrid([
+        docRow([
+          docTile(kit, "With separator", group("horizontal", [
+            { kind: "button", variant: "Outline", options: { label: "Copy" } },
+            { kind: "separator" },
+            { kind: "button", variant: "Outline", options: { label: "Paste" } }
+          ]), tileSmall),
+          docTile(kit, "With text", group("horizontal", [
+            { kind: "text", label: "https://" },
+            { kind: "button", variant: "Outline", options: { label: "Copy" } }
+          ]), tileSmall),
+          docTile(kit, "Split action", group("horizontal", [
+            { kind: "button", options: { label: "Save" } },
+            {
+              kind: "button",
+              variant: "Outline",
+              options: { iconOnly: true, icon: "arrow-right" }
+            }
+          ]), tileSmall)
+        ])
+      ]);
+      var statesHead = makeFrame("States", "VERTICAL", 16);
+      statesHead.fills = [];
+      statesHead.appendChild(makeTokenText("States", 14, sansMediumStyle, "foreground", varMap, "States", sansMediumFamily));
+      statesHead.appendChild(docGrid([
+        docRow([
+          docTile(kit, "Rest", group("horizontal", [
+            {
+              kind: "button",
+              variant: "Outline",
+              options: { label: "Left" }
+            },
+            {
+              kind: "button",
+              variant: "Outline",
+              options: { label: "Right" }
+            }
+          ]), tileSmall),
+          docTile(kit, "Disabled", group("horizontal", [
+            {
+              kind: "button",
+              variant: "Outline",
+              options: { label: "Left", disabled: true }
+            },
+            {
+              kind: "button",
+              variant: "Outline",
+              options: { label: "Right", disabled: true }
+            }
+          ]), tileSmall)
+        ])
+      ]));
+      var overviewGroups = makeFrame("Groups", "VERTICAL", 48);
+      overviewGroups.fills = [];
+      stretchX(overviewGroups);
+      overviewGroups.appendChild(docGroup(kit, "Orientations", orientations));
+      overviewGroups.appendChild(docGroup(kit, "Types", types));
+      overviewGroups.appendChild(docGroup(kit, "Label Types", labels));
+      overviewGroups.appendChild(docGroup(kit, "Composition", composition));
+      overviewGroups.appendChild(docGroup(kit, "Interactions", statesHead));
+      page.appendChild(docSection(kit, "Overview", null, [overviewGroups]));
+      page.appendChild(docSeparator(kit));
+      page.appendChild(docSection(kit, "Example", null, [docExampleCard()]));
+      page.appendChild(docSeparator(kit));
+      var specs = makeFrame("Specs", "VERTICAL", 0);
+      stretchX(specs);
+      specs.fills = [];
+      specs.appendChild(docSeparator(kit));
+      var specRows = [
+        { label: "Orientations", values: ["Horizontal", "Vertical"] },
+        { label: "Variants", values: ["Primary", "Secondary", "Outline"] },
+        {
+          label: "Composition",
+          values: [
+            "Text buttons",
+            "Icon buttons",
+            "With separator",
+            "With text",
+            "Split action"
+          ]
+        },
+        { label: "State", values: ["Rest", "Disabled"] },
+        { label: "Label Type", values: ["Text", "Icon + Text", "Icon"] },
+        {
+          label: "Corners",
+          values: ["Shared radius between adjacent buttons"]
+        }
+      ];
+      for (var sri = 0;sri < specRows.length; sri++) {
+        specs.appendChild(docSpecRow(kit, specRows[sri].label, specRows[sri].values));
+        specs.appendChild(docSeparator(kit));
+      }
+      page.appendChild(docSection(kit, "Specs", null, [specs]));
+      applyDocLineHeights(page);
+      return page;
+    }
+    return buildButtonGroupDocsPage();
   }
 
   // src/lib/snapshot.ts
@@ -4020,12 +4455,17 @@
     if (hasDocs) {
       docsGallery = await createSnapshotGallery(ctx);
     } else {
-      buttonDocs = createButtonDocsPage(createUiKit(ctx));
+      var docsKit = createUiKit(ctx);
+      buttonDocs = createButtonDocsPage(docsKit);
       figma.currentPage.appendChild(buttonDocs);
       buttonDocs.x = 0;
       buttonDocs.y = 0;
+      var buttonGroupDocs = createButtonGroupDocsPage(docsKit);
+      figma.currentPage.appendChild(buttonGroupDocs);
+      buttonGroupDocs.x = buttonDocs.width + 160;
+      buttonGroupDocs.y = 0;
       root.name = projectName + " · Library";
-      root.x = buttonDocs.width + 160;
+      root.x = buttonGroupDocs.x + buttonGroupDocs.width + 160;
       root.y = 0;
     }
     await flushFadedFills();

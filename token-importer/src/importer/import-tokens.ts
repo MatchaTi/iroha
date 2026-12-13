@@ -12,6 +12,7 @@ import { loadFigmaFont } from "../lib/text";
 import { buildBadgeSection } from "./components/badge";
 import { buildButtonSection } from "./components/button";
 import { createButtonDocsPage } from "./docs/button-docs";
+import { createButtonGroupDocsPage } from "./docs/button-group-docs";
 import { createSnapshotGallery } from "./docs/snapshot-gallery";
 import { buildDisplaySection } from "./sections/display";
 import { buildFormsSection } from "./sections/forms";
@@ -196,14 +197,21 @@ export async function importTokens(t: TokenBundle): Promise<void> {
   if (hasDocs) {
     docsGallery = await createSnapshotGallery(ctx);
   } else {
-    // Token-only bundles: generate the Button documentation from the native
+    // Token-only bundles: generate the component documentation from the native
     // component library instead of a DOM snapshot.
-    buttonDocs = createButtonDocsPage(createUiKit(ctx));
+    var docsKit = createUiKit(ctx);
+    buttonDocs = createButtonDocsPage(docsKit);
     figma.currentPage.appendChild(buttonDocs);
     buttonDocs.x = 0;
     buttonDocs.y = 0;
+
+    var buttonGroupDocs = createButtonGroupDocsPage(docsKit);
+    figma.currentPage.appendChild(buttonGroupDocs);
+    buttonGroupDocs.x = buttonDocs.width + 160;
+    buttonGroupDocs.y = 0;
+
     root.name = projectName + " · Library";
-    root.x = buttonDocs.width + 160;
+    root.x = buttonGroupDocs.x + buttonGroupDocs.width + 160;
     root.y = 0;
   }
 
