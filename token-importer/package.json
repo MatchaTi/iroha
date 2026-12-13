@@ -4,10 +4,11 @@
   "description": "Your Figma Plugin",
   "main": "code.js",
   "scripts": {
-    "build": "tsc -p tsconfig.json",
+    "build": "tsc -p tsconfig.json && bun build src/main.ts --outfile=code.js --target=browser --format=iife",
+    "typecheck": "tsc -p tsconfig.json",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
-    "watch": "npm run build -- --watch"
+    "watch": "bun build src/main.ts --outfile=code.js --target=browser --format=iife --watch"
   },
   "author": "",
   "license": "",

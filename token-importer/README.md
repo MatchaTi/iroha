@@ -127,23 +127,23 @@ Design system designers, product designers, and design engineers who want a cons
 
 ## What gets generated
 
-| Section | Output |
-| --- | --- |
-| Documentation · Button | Button page generated from the native Button component set |
-| Library · Cover | Project name, description, palette strip, and system summary |
-| Library · Typography | Text styles plus a typography specimen frame |
-| Library · Color Palette | `Design Tokens` variable collection, paint styles, and palette showcase |
-| Library · Tailwind Colors | `Tailwind Colors` variable collection (26 families × 11 shades + white/black) and swatch showcase |
-| Library · Tailwind Spacing | `Tailwind Spacing` float variable collection (4px base scale) and bar showcase |
-| Library · Corner | `Corner` float variable collection and radius showcase |
-| Library · Shadow | Effect styles and shadow showcase |
-| Library · Button | Component set for every variant × size combination |
-| Library · Badge | Component set for every badge variant |
-| Components · Forms | Input, Textarea, Label, Checkbox, Radio Group, Switch, and Select |
-| Components · Display | Card, Alert, Avatar, Table, Progress, Skeleton, and Separator |
-| Components · Navigation | Breadcrumb, Pagination, Tabs, and Accordion |
-| Components · Overlays | Dialog, Sheet, Dropdown Menu, Popover, Hover Card, and Tooltip |
-| Components · Interactive | Toggle, Slider, Scroll Area, and Calendar |
+| Section                    | Output                                                                                            |
+| -------------------------- | ------------------------------------------------------------------------------------------------- |
+| Documentation · Button     | Button page generated from the native Button component set                                        |
+| Library · Cover            | Project name, description, palette strip, and system summary                                      |
+| Library · Typography       | Text styles plus a typography specimen frame                                                      |
+| Library · Color Palette    | `Design Tokens` variable collection, paint styles, and palette showcase                           |
+| Library · Tailwind Colors  | `Tailwind Colors` variable collection (26 families × 11 shades + white/black) and swatch showcase |
+| Library · Tailwind Spacing | `Tailwind Spacing` float variable collection (4px base scale) and bar showcase                    |
+| Library · Corner           | `Corner` float variable collection and radius showcase                                            |
+| Library · Shadow           | Effect styles and shadow showcase                                                                 |
+| Library · Button           | Component set for every variant × size combination                                                |
+| Library · Badge            | Component set for every badge variant                                                             |
+| Components · Forms         | Input, Textarea, Label, Checkbox, Radio Group, Switch, and Select                                 |
+| Components · Display       | Card, Alert, Avatar, Table, Progress, Skeleton, and Separator                                     |
+| Components · Navigation    | Breadcrumb, Pagination, Tabs, and Accordion                                                       |
+| Components · Overlays      | Dialog, Sheet, Dropdown Menu, Popover, Hover Card, and Tooltip                                    |
+| Components · Interactive   | Toggle, Slider, Scroll Area, and Calendar                                                         |
 
 Component sets are generated from the imported tokens; components adapt to the design radius, typography, and shadow configuration.
 
@@ -191,17 +191,17 @@ The plugin expects the token bundle exported by the Iroha web app: semantic toke
 
 ### Top-level schema
 
-| Key | Type | Required | Description |
-| --- | --- | --- | --- |
-| `format` | `"iroha-design-system"` | No | Identifier for the manifest format |
-| `version` | `3` | No | Schema version |
-| `name` | `string` | Yes | Project name used in the documentation and cover |
-| `description` | `string` | No | Project description shown in the documentation and cover |
-| `tokens` | `Record<string, { light: string; dark?: string }>` | Yes | Semantic color tokens with light (and optional dark) hex values |
-| `typography` | `{ sans, serif, mono }` | No | Font family per slot (`null` falls back to Inter) |
-| `radius` | `number \| null` | No | Base radius in rem; multiplied by 16 for Figma |
-| `shadow` | `ShadowConfig \| null` | No | Custom shadow color/opacity/offset/blur/spread |
-| `docs` | `{ generatedAt, pages[] }` | No | Legacy layout snapshot. The current web export does not emit it; the plugin generates the Button documentation from the component library instead. |
+| Key           | Type                                               | Required | Description                                                                                                                                        |
+| ------------- | -------------------------------------------------- | -------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `format`      | `"iroha-design-system"`                            | No       | Identifier for the manifest format                                                                                                                 |
+| `version`     | `3`                                                | No       | Schema version                                                                                                                                     |
+| `name`        | `string`                                           | Yes      | Project name used in the documentation and cover                                                                                                   |
+| `description` | `string`                                           | No       | Project description shown in the documentation and cover                                                                                           |
+| `tokens`      | `Record<string, { light: string; dark?: string }>` | Yes      | Semantic color tokens with light (and optional dark) hex values                                                                                    |
+| `typography`  | `{ sans, serif, mono }`                            | No       | Font family per slot (`null` falls back to Inter)                                                                                                  |
+| `radius`      | `number \| null`                                   | No       | Base radius in rem; multiplied by 16 for Figma                                                                                                     |
+| `shadow`      | `ShadowConfig \| null`                             | No       | Custom shadow color/opacity/offset/blur/spread                                                                                                     |
+| `docs`        | `{ generatedAt, pages[] }`                         | No       | Legacy layout snapshot. The current web export does not emit it; the plugin generates the Button documentation from the component library instead. |
 
 ### Minimal example
 
@@ -255,29 +255,45 @@ For the best result, install the fonts used by your design system in Figma befor
 
 ```bash
 cd token-importer
-npm install
-npm run build
-```
-
-Or with Bun:
-
-```bash
-cd token-importer
 bun install
-bun x tsc -p tsconfig.json
+bun run build     # typecheck + bundle to code.js
+bun run lint      # ESLint (flat config + Figma plugin rules)
 ```
 
-The Figma manifest loads `code.js`, so rebuild after editing `code.ts`.
+`npm run build` works too; it runs `tsc` for type checking and then bundles
+`src/main.ts` with Bun into `code.js`.
+
+The Figma manifest loads `code.js`, so rebuild after changing anything under
+`src/`.
 
 ### Project structure
 
 ```text
 token-importer/
-├── code.ts        # Plugin logic: tokens, styles, variables, components, documentation generator
-├── code.js        # Compiled plugin entry point used by manifest.json
-├── ui.html        # Paste / open-bundle interface
-├── manifest.json  # Figma plugin manifest
-└── tsconfig.json  # TypeScript configuration
+├── src/
+│   ├── main.ts                  # Plugin entry: UI bridge + chunked import
+│   ├── constants.ts             # Tailwind palette and spacing primitives
+│   ├── lib/                     # Reusable Figma helpers
+│   │   ├── color.ts             # Hex parsing + token-bound paints
+│   │   ├── text.ts              # Font loading and text layers
+│   │   ├── nodes.ts             # Frame / section / text layout helpers
+│   │   ├── icons.ts             # Lucide paths replayed as vectors
+│   │   ├── shapes.ts            # Box / circle helpers
+│   │   ├── components.ts        # Component-set and property helpers
+│   │   ├── shadows.ts           # Effect styles from the shadow config
+│   │   └── snapshot.ts          # Legacy docs-snapshot renderer
+│   └── importer/
+│       ├── import-tokens.ts     # Orchestrates variables + sections + docs
+│       ├── types.ts             # TokenBundle / ImportContext model
+│       ├── ui-kit.ts            # Shared miniButton / avatar / bubble helpers
+│       ├── components/          # Button, Badge, and grouped UI builders
+│       ├── sections/            # Token sections + component-library sections
+│       ├── screens/             # Token-driven product mockups (future use)
+│       └── docs/                # Button docs + legacy snapshot gallery
+├── code.js                      # Bundled plugin entry point used by manifest.json
+├── ui.html                      # Paste / open-bundle interface
+├── manifest.json                # Figma plugin manifest
+└── tsconfig.json                # TypeScript configuration
 ```
 
 ### Adding it to Figma
@@ -288,15 +304,15 @@ token-importer/
 
 ## Troubleshooting
 
-| Problem | Solution |
-| --- | --- |
-| “Invalid JSON” in the plugin window | Validate the bundle and make sure the full export was pasted or opened |
-| The clipboard is empty after exporting | Click **Export Figma Tokens** again, or use **Open .json** with the downloaded file |
-| No components were created | The bundle must contain `tokens`; component sets are generated from the token configuration |
-| Documentation differs from the website | Make sure you are importing the current token bundle. The documentation is generated from the Button component set, so re-import after changing tokens or button styles. |
-| A component label uses a different font | The token font was unavailable; install it in Figma or rely on the Inter fallback |
-| Nothing appears on the canvas | Check that the plugin is running on the intended page; content is added to the current page |
-| “Gagal: …” notification | Read the message, fix the referenced token or font, and run the plugin again |
+| Problem                                 | Solution                                                                                                                                                                 |
+| --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| “Invalid JSON” in the plugin window     | Validate the bundle and make sure the full export was pasted or opened                                                                                                   |
+| The clipboard is empty after exporting  | Click **Export Figma Tokens** again, or use **Open .json** with the downloaded file                                                                                      |
+| No components were created              | The bundle must contain `tokens`; component sets are generated from the token configuration                                                                              |
+| Documentation differs from the website  | Make sure you are importing the current token bundle. The documentation is generated from the Button component set, so re-import after changing tokens or button styles. |
+| A component label uses a different font | The token font was unavailable; install it in Figma or rely on the Inter fallback                                                                                        |
+| Nothing appears on the canvas           | Check that the plugin is running on the intended page; content is added to the current page                                                                              |
+| “Gagal: …” notification                 | Read the message, fix the referenced token or font, and run the plugin again                                                                                             |
 
 ## License
 

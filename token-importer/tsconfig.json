@@ -4,7 +4,10 @@
     "lib": ["es2020"],
     "strict": false,
     "noImplicitAny": false,
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "noEmit": true,
     "typeRoots": ["./node_modules/@types"]
   },
-  "include": ["code.ts"]
+  "include": ["src/**/*.ts", "src/**/*.d.ts"]
 }
