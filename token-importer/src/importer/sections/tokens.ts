@@ -43,6 +43,7 @@ export function buildCoverSection(ctx: ImportContext): void {
       "muted-foreground",
       varMap,
       "Eyebrow",
+      sansFamily,
     );
     eyebrow.letterSpacing = { unit: "PIXELS", value: 1.6 };
     cover.appendChild(eyebrow);
@@ -102,7 +103,15 @@ export function buildCoverSection(ctx: ImportContext): void {
       card.cornerRadius = rad(1.8);
       card.fills = tokenPaint("muted", varMap);
       card.appendChild(
-        makeTokenText(label, 10, "Medium", "muted-foreground", varMap, "Label"),
+        makeTokenText(
+          label,
+          10,
+          "Medium",
+          "muted-foreground",
+          varMap,
+          "Label",
+          sansFamily,
+        ),
       );
       card.appendChild(
         makeTokenText(
@@ -252,8 +261,13 @@ export async function buildTypographySection(
     );
     var typoList = makeFrame("Styles", "VERTICAL", 24);
 
+    // Find and update existing text styles, or create new ones. This ensures
+    // that when typography changes (Inter → Geist), all text using these styles
+    // updates automatically instead of staying stuck on the old font.
+    var localStyles = await figma.getLocalTextStylesAsync();
     for (var st of styles) {
-      var ts = figma.createTextStyle();
+      var existing = localStyles.find((s) => s.name === st.label);
+      var ts = existing || figma.createTextStyle();
       ts.name = st.label;
       ts.fontName = { family: st.family, style: st.style };
       ts.fontSize = st.size;

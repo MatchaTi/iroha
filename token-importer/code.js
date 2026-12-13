@@ -32,6 +32,20 @@
   function tokenHex(token, fallback) {
     return currentLightHex[token] || fallback;
   }
+  function tintPaint(token, opacity, fallback, baseToken) {
+    var fg = hexToRgb(tokenHex(token, fallback));
+    var bg = hexToRgb(currentLightHex[baseToken || "background"] || "#FFFFFF");
+    return [
+      {
+        type: "SOLID",
+        color: {
+          r: bg.r + (fg.r - bg.r) * opacity,
+          g: bg.g + (fg.g - bg.g) * opacity,
+          b: bg.b + (fg.b - bg.b) * opacity
+        }
+      }
+    ];
+  }
   function fade(paints, opacity) {
     var out = [];
     for (var i = 0;i < paints.length; i++) {
@@ -445,6 +459,7 @@
     info: "M 22 12 A 10 10 0 1 1 2 12 A 10 10 0 1 1 22 12 " + "M 12 16 L 12 12 M 12 8 L 12.01 8",
     "circle-alert": "M 22 12 A 10 10 0 1 1 2 12 A 10 10 0 1 1 22 12 " + "M 12 8 L 12 12 M 12 16 L 12.01 16",
     "triangle-alert": "M 21.73 18 L 13.73 4 A 2 2 0 0 0 10.27 4 L 2.27 18 " + "A 2 2 0 0 0 4 21 L 20 21 A 2 2 0 0 0 21.73 18 Z " + "M 12 9 L 12 13 M 12 17 L 12.01 17",
+    "trash-2": "M 3 6 L 21 6 M 19 6 L 19 20 A 2 2 0 0 1 17 22 L 7 22 " + "A 2 2 0 0 1 5 20 L 5 6 M 8 6 L 8 4 A 2 2 0 0 1 10 2 " + "L 14 2 A 2 2 0 0 1 16 4 L 16 6 M 10 11 L 10 17 M 14 11 L 14 17",
     ellipsis: "M 13 12 A 1 1 0 1 1 11 12 A 1 1 0 1 1 13 12 " + "M 20 12 A 1 1 0 1 1 18 12 A 1 1 0 1 1 20 12 " + "M 6 12 A 1 1 0 1 1 4 12 A 1 1 0 1 1 6 12"
   };
   function scaleIconPath(data, factor) {
@@ -787,6 +802,262 @@
       var frameAlert = makeSectionFrame("Alert", "Alert", "Inline messages bound to the design tokens");
       frameAlert.appendChild(set);
       ctx.root.appendChild(frameAlert);
+    }
+    return { comps, map };
+  }
+
+  // src/lib/shadows.ts
+  function makeShadows(config, factor) {
+    if (!config)
+      return [];
+    var color = parseColor(config.color || "#000000");
+    color.a = typeof config.opacity === "number" ? config.opacity : 0.1;
+    var base = {
+      x: typeof config.x === "number" ? config.x : 0,
+      y: typeof config.y === "number" ? config.y : 4,
+      blur: typeof config.blur === "number" ? config.blur : 6,
+      spread: typeof config.spread === "number" ? config.spread : -1
+    };
+    return [
+      {
+        type: "DROP_SHADOW",
+        color,
+        offset: {
+          x: Math.round(base.x * factor),
+          y: Math.round(base.y * factor)
+        },
+        radius: Math.max(Math.round(base.blur * factor), 0),
+        spread: Math.round(base.spread * factor),
+        visible: true,
+        blendMode: "NORMAL"
+      }
+    ];
+  }
+
+  // src/importer/components/alert-dialog.ts
+  var ALERT_DIALOG_VARIANTS = ["Default", "Destructive"];
+  var ALERT_DIALOG_MEDIA = [false, true];
+  var ALERT_DIALOG_SIZES = ["Default", "Small"];
+  var ALERT_DIALOG_ACTIONS = ["Cancel + Confirm", "Confirm only"];
+  var ALERT_DIALOG_WIDTHS = {
+    Default: 448,
+    Small: 320
+  };
+  function alertDialogKey(variant, media, size, actions) {
+    return variant + "|" + (media ? "Media" : "NoMedia") + "|" + size + "|" + actions;
+  }
+  function setNestedText2(root, name, text) {
+    try {
+      var node = root.findOne(function(n) {
+        return n.type === "TEXT" && n.name === name;
+      });
+      if (node)
+        node.characters = text;
+    } catch (e) {}
+  }
+  function buildAlertDialogSection(ctx) {
+    var varMap = ctx.varMap;
+    var sansFamily = ctx.sansFamily;
+    var sansMediumFamily = ctx.sansMediumFamily;
+    var sansMediumStyle = ctx.sansMediumStyle;
+    var comps = [];
+    var map = {};
+    var metas = [];
+    var cancelComp = ctx.btnCompMap["Outline|Default"] || null;
+    var confirmComp = ctx.btnCompMap["Default|Default"] || null;
+    var destructiveComp = ctx.btnCompMap["Destructive|Default"] || null;
+    function mediaCircle(destructive2) {
+      var media = makeFrame("Media", "VERTICAL", 0);
+      media.resize(64, 64);
+      media.primaryAxisSizingMode = "FIXED";
+      media.counterAxisSizingMode = "FIXED";
+      media.primaryAxisAlignItems = "CENTER";
+      media.counterAxisAlignItems = "CENTER";
+      media.cornerRadius = 32;
+      if (destructive2) {
+        media.fills = tintPaint("destructive", 0.1, "#e7000b", "popover");
+      } else {
+        media.fills = tokenPaint("muted", varMap);
+      }
+      media.appendChild(makeIcon("trash-2", tokenHex(destructive2 ? "destructive" : "popover-foreground", destructive2 ? "#e7000b" : "#0a0a0a"), 32));
+      return media;
+    }
+    function button(comp2, name, label, grow) {
+      if (!comp2)
+        return null;
+      var inst = comp2.createInstance();
+      inst.name = name;
+      setNestedText2(inst, "Label", label);
+      inst.layoutGrow = grow ? 1 : 0;
+      return inst;
+    }
+    for (var vi = 0;vi < ALERT_DIALOG_VARIANTS.length; vi++) {
+      var variant = ALERT_DIALOG_VARIANTS[vi];
+      var destructive = variant === "Destructive";
+      for (var mi = 0;mi < ALERT_DIALOG_MEDIA.length; mi++) {
+        var withMedia = ALERT_DIALOG_MEDIA[mi];
+        for (var ai = 0;ai < ALERT_DIALOG_ACTIONS.length; ai++) {
+          var actions = ALERT_DIALOG_ACTIONS[ai];
+          for (var si = 0;si < ALERT_DIALOG_SIZES.length; si++) {
+            var size = ALERT_DIALOG_SIZES[si];
+            var small = size === "Small";
+            var width = ALERT_DIALOG_WIDTHS[size];
+            var comp = figma.createComponent();
+            comp.name = "Variant=" + variant + ", Media=" + (withMedia ? "True" : "False") + ", Size=" + size + ", Actions=" + actions;
+            comp.layoutMode = "VERTICAL";
+            comp.resize(width, 1);
+            comp.primaryAxisSizingMode = "AUTO";
+            comp.counterAxisSizingMode = "FIXED";
+            comp.counterAxisAlignItems = "MIN";
+            comp.itemSpacing = 24;
+            comp.paddingLeft = comp.paddingRight = 24;
+            comp.paddingTop = comp.paddingBottom = 24;
+            comp.cornerRadius = 32;
+            comp.fills = tokenPaint("popover", varMap);
+            comp.strokes = fade(solid(tokenHex("foreground", "#0a0a0a")), 0.05);
+            comp.strokeWeight = 1;
+            comp.strokeAlign = "INSIDE";
+            comp.effects = makeShadows(ctx.shadow, 1.4);
+            var header;
+            if (!small && withMedia) {
+              header = makeFrame("Header", "HORIZONTAL", 24);
+              header.primaryAxisSizingMode = "FIXED";
+              header.counterAxisSizingMode = "AUTO";
+              header.layoutAlign = "STRETCH";
+              header.counterAxisAlignItems = "MIN";
+              header.fills = [];
+              var mediaSlot = makeFrame("Media Slot", "VERTICAL", 0);
+              mediaSlot.paddingBottom = 8;
+              mediaSlot.fills = [];
+              mediaSlot.appendChild(mediaCircle(destructive));
+              header.appendChild(mediaSlot);
+              var textCol = makeFrame("Text", "VERTICAL", 6);
+              textCol.primaryAxisSizingMode = "AUTO";
+              textCol.counterAxisSizingMode = "FIXED";
+              textCol.layoutGrow = 1;
+              textCol.fills = [];
+              var mediaTitle = makeTokenText("Alert Dialog Title", 18, sansMediumStyle, "popover-foreground", varMap, "Title", sansMediumFamily);
+              mediaTitle.textAutoResize = "HEIGHT";
+              mediaTitle.layoutAlign = "STRETCH";
+              mediaTitle.lineHeight = { unit: "PIXELS", value: 28 };
+              textCol.appendChild(mediaTitle);
+              var mediaDescription = makeTokenText("Supporting text that explains the consequence.", 14, "Regular", "muted-foreground", varMap, "Description", sansFamily);
+              mediaDescription.textAutoResize = "HEIGHT";
+              mediaDescription.layoutAlign = "STRETCH";
+              mediaDescription.lineHeight = { unit: "PIXELS", value: 20 };
+              textCol.appendChild(mediaDescription);
+              header.appendChild(textCol);
+            } else {
+              header = makeFrame("Header", "VERTICAL", 6);
+              header.primaryAxisSizingMode = "AUTO";
+              header.counterAxisSizingMode = "FIXED";
+              header.layoutAlign = "STRETCH";
+              header.counterAxisAlignItems = small ? "CENTER" : "MIN";
+              header.fills = [];
+              if (withMedia) {
+                var mediaSlot = makeFrame("Media Slot", "VERTICAL", 0);
+                mediaSlot.paddingBottom = 8;
+                mediaSlot.fills = [];
+                mediaSlot.appendChild(mediaCircle(destructive));
+                header.appendChild(mediaSlot);
+              }
+              var title = makeTokenText("Alert Dialog Title", 18, sansMediumStyle, "popover-foreground", varMap, "Title", sansMediumFamily);
+              title.textAutoResize = "HEIGHT";
+              title.layoutAlign = "STRETCH";
+              title.lineHeight = { unit: "PIXELS", value: 28 };
+              if (small)
+                title.textAlignHorizontal = "CENTER";
+              header.appendChild(title);
+              var description = makeTokenText("Supporting text that explains the consequence.", 14, "Regular", "muted-foreground", varMap, "Description", sansFamily);
+              description.textAutoResize = "HEIGHT";
+              description.layoutAlign = "STRETCH";
+              description.lineHeight = { unit: "PIXELS", value: 20 };
+              if (small)
+                description.textAlignHorizontal = "CENTER";
+              header.appendChild(description);
+            }
+            comp.appendChild(header);
+            var footer = makeFrame("Footer", "HORIZONTAL", 8);
+            footer.primaryAxisSizingMode = "FIXED";
+            footer.counterAxisSizingMode = "AUTO";
+            footer.layoutAlign = "STRETCH";
+            footer.primaryAxisAlignItems = small ? "MIN" : "MAX";
+            footer.counterAxisAlignItems = "CENTER";
+            footer.fills = [];
+            var withCancel = actions === "Cancel + Confirm";
+            if (withCancel) {
+              var cancel = button(cancelComp, "Alert Dialog Cancel", "Cancel", small);
+              if (cancel)
+                footer.appendChild(cancel);
+            }
+            var confirm = button(destructive ? destructiveComp : confirmComp, "Alert Dialog Confirm", "Continue", small);
+            if (confirm)
+              footer.appendChild(confirm);
+            if (small && !withCancel) {
+              var spacer = makeFrame("Spacer", "VERTICAL", 0);
+              spacer.fills = [];
+              spacer.layoutGrow = 1;
+              footer.appendChild(spacer);
+            }
+            comp.appendChild(footer);
+            comps.push(comp);
+            metas.push({
+              comp,
+              col: si,
+              row: vi * ALERT_DIALOG_MEDIA.length * ALERT_DIALOG_ACTIONS.length + mi * ALERT_DIALOG_ACTIONS.length + ai
+            });
+            map[alertDialogKey(variant, withMedia, size, actions)] = comp;
+          }
+        }
+      }
+    }
+    if (comps.length) {
+      var set = figma.combineAsVariants(comps, figma.currentPage);
+      set.name = "Alert Dialog";
+      set.fills = [];
+      set.strokes = [{ type: "SOLID", color: { r: 0.6, g: 0.4, b: 1 } }];
+      set.strokeWeight = 2;
+      set.dashPattern = [8, 4];
+      set.strokeAlign = "INSIDE";
+      for (var ck = 0;ck < comps.length; ck++) {
+        var meta = metas[ck];
+        var compWidth = ALERT_DIALOG_WIDTHS[ALERT_DIALOG_SIZES[meta.col]];
+        comps[ck].resize(compWidth, comps[ck].height);
+        comps[ck].primaryAxisSizingMode = "AUTO";
+        comps[ck].counterAxisSizingMode = "FIXED";
+      }
+      var pad = 32;
+      var gapX = 24;
+      var gapY = 24;
+      var rows = ALERT_DIALOG_VARIANTS.length * ALERT_DIALOG_MEDIA.length * ALERT_DIALOG_ACTIONS.length;
+      var rowHeights = [];
+      for (var r = 0;r < rows; r++)
+        rowHeights.push(0);
+      for (var mi2 = 0;mi2 < metas.length; mi2++) {
+        if (metas[mi2].comp.height > rowHeights[metas[mi2].row]) {
+          rowHeights[metas[mi2].row] = metas[mi2].comp.height;
+        }
+      }
+      var colX = [pad];
+      for (var sci = 1;sci < ALERT_DIALOG_SIZES.length; sci++) {
+        colX.push(colX[sci - 1] + ALERT_DIALOG_WIDTHS[ALERT_DIALOG_SIZES[sci - 1]] + gapX);
+      }
+      var rowY = [];
+      var cursorY = pad;
+      for (var r2 = 0;r2 < rows; r2++) {
+        rowY.push(cursorY);
+        cursorY += rowHeights[r2] + gapY;
+      }
+      for (var m2 = 0;m2 < metas.length; m2++) {
+        metas[m2].comp.x = colX[metas[m2].col];
+        metas[m2].comp.y = rowY[metas[m2].row];
+      }
+      var setW = pad * 2 + ALERT_DIALOG_WIDTHS.Default + gapX + ALERT_DIALOG_WIDTHS.Small;
+      var setH = cursorY - gapY + pad;
+      set.resize(setW, setH);
+      var frameAlertDialog = makeSectionFrame("Alert Dialog", "Alert Dialog", "Confirmation dialogs bound to the design tokens");
+      frameAlertDialog.appendChild(set);
+      ctx.root.appendChild(frameAlertDialog);
     }
     return { comps, map };
   }
@@ -1505,34 +1776,6 @@
     return buildAlertDocsPage();
   }
 
-  // src/lib/shadows.ts
-  function makeShadows(config, factor) {
-    if (!config)
-      return [];
-    var color = parseColor(config.color || "#000000");
-    color.a = typeof config.opacity === "number" ? config.opacity : 0.1;
-    var base = {
-      x: typeof config.x === "number" ? config.x : 0,
-      y: typeof config.y === "number" ? config.y : 4,
-      blur: typeof config.blur === "number" ? config.blur : 6,
-      spread: typeof config.spread === "number" ? config.spread : -1
-    };
-    return [
-      {
-        type: "DROP_SHADOW",
-        color,
-        offset: {
-          x: Math.round(base.x * factor),
-          y: Math.round(base.y * factor)
-        },
-        radius: Math.max(Math.round(base.blur * factor), 0),
-        spread: Math.round(base.spread * factor),
-        visible: true,
-        blendMode: "NORMAL"
-      }
-    ];
-  }
-
   // src/importer/docs/button-elements.ts
   function createButtonElements(kit) {
     var varMap = kit.varMap;
@@ -1584,7 +1827,7 @@
         var fallback = makeFrame("Button", "HORIZONTAL", 0, 16, 8);
         fallback.cornerRadius = Math.max(Math.round(radiusPx - 2), 0);
         fallback.fills = tokenPaint("primary", varMap);
-        fallback.appendChild(makeTokenText("Button", 14, "Regular", "primary-foreground", varMap));
+        fallback.appendChild(makeTokenText("Button", 14, "Regular", "primary-foreground", varMap, undefined, kit.sansFamily));
         return fallback;
       }
       if (opts.hover) {
@@ -1642,6 +1885,216 @@
       buttonInstance,
       buttonPreview
     };
+  }
+
+  // src/importer/docs/alert-dialog-docs.ts
+  function createAlertDialogDocsPage(kit) {
+    var varMap = kit.varMap;
+    var sansFamily = kit.sansFamily;
+    var sansMediumFamily = kit.sansMediumFamily;
+    var sansMediumStyle = kit.sansMediumStyle;
+    var btns = createButtonElements(kit);
+    function trigger(variant, label, icon) {
+      return btns.buttonPreview(variant, "Default", {
+        label,
+        leftIcon: Boolean(icon),
+        icon
+      });
+    }
+    function openPanel(width, config) {
+      var panel = makeFrame("Doc Dialog Panel", "VERTICAL", 16, 16);
+      panel.resize(width, 1);
+      panel.primaryAxisSizingMode = "AUTO";
+      panel.counterAxisSizingMode = "FIXED";
+      panel.cornerRadius = 24;
+      panel.fills = tokenPaint("popover", varMap);
+      panel.strokes = fade(solid(tokenHex("foreground", "#0a0a0a")), 0.05);
+      panel.strokeWeight = 1;
+      panel.strokeAlign = "INSIDE";
+      panel.effects = makeShadows(kit.shadow, 1.4);
+      var header = makeFrame("Header", "VERTICAL", config.destructive ? 8 : 6);
+      stretchX(header);
+      header.counterAxisAlignItems = "CENTER";
+      header.fills = [];
+      if (config.destructive) {
+        var media = makeFrame("Media", "HORIZONTAL", 0);
+        media.resize(40, 40);
+        media.primaryAxisSizingMode = "FIXED";
+        media.counterAxisSizingMode = "FIXED";
+        media.primaryAxisAlignItems = "CENTER";
+        media.counterAxisAlignItems = "CENTER";
+        media.cornerRadius = 20;
+        media.fills = tintPaint("destructive", 0.1, "#e7000b", "popover");
+        media.appendChild(makeIcon("trash-2", tokenHex("destructive", "#e7000b"), 20));
+        header.appendChild(media);
+      }
+      var title = makeTokenText(config.title, 16, sansMediumStyle, "foreground", varMap, "Title", sansMediumFamily);
+      title.textAutoResize = "HEIGHT";
+      title.textAlignHorizontal = "CENTER";
+      title.layoutAlign = "STRETCH";
+      header.appendChild(title);
+      var description = makeTokenText(config.description, 14, "Regular", "popover-foreground", varMap, "Description", sansFamily);
+      description.textAutoResize = "HEIGHT";
+      description.textAlignHorizontal = "CENTER";
+      description.layoutAlign = "STRETCH";
+      header.appendChild(description);
+      panel.appendChild(header);
+      var footer = makeFrame("Footer", "HORIZONTAL", 8);
+      stretchX(footer);
+      footer.primaryAxisAlignItems = "MAX";
+      footer.counterAxisAlignItems = "CENTER";
+      footer.fills = [];
+      var cancel = btns.buttonInstance("Outline", "Sm", config.cancelLabel);
+      if (cancel)
+        footer.appendChild(cancel);
+      var confirm = btns.buttonInstance(config.destructive ? "Destructive" : "Default", "Sm", config.confirmLabel);
+      if (confirm)
+        footer.appendChild(confirm);
+      panel.appendChild(footer);
+      return panel;
+    }
+    function docExample() {
+      var card = makeFrame("Example", "HORIZONTAL", 0, 48, 48);
+      stretchX(card);
+      card.primaryAxisAlignItems = "CENTER";
+      card.counterAxisAlignItems = "CENTER";
+      card.cornerRadius = 32;
+      card.fills = tokenPaint("secondary", varMap);
+      card.clipsContent = true;
+      var surface = makeFrame("Danger Zone", "VERTICAL", 0);
+      surface.resize(512, 1);
+      surface.primaryAxisSizingMode = "AUTO";
+      surface.counterAxisSizingMode = "FIXED";
+      surface.paddingLeft = surface.paddingRight = 24;
+      surface.paddingTop = surface.paddingBottom = 24;
+      surface.cornerRadius = 24;
+      surface.fills = tokenPaint("background", varMap);
+      surface.effects = makeShadows(kit.shadow, 1.4);
+      card.appendChild(surface);
+      var head = makeFrame("Header", "VERTICAL", 4);
+      stretchX(head);
+      head.fills = [];
+      head.appendChild(makeTokenText("Danger zone", 16, sansMediumStyle, "foreground", varMap, "Title", sansMediumFamily));
+      head.appendChild(makeTokenText("Irreversible actions live here.", 14, "Regular", "foreground", varMap, "Description", sansFamily));
+      surface.appendChild(head);
+      var sepWrap = makeFrame("Separator Wrap", "VERTICAL", 0);
+      stretchX(sepWrap);
+      sepWrap.paddingTop = sepWrap.paddingBottom = 20;
+      sepWrap.fills = [];
+      var sep = figma.createRectangle();
+      sep.name = "Separator";
+      sep.resize(100, 1);
+      sep.layoutAlign = "STRETCH";
+      sep.fills = tokenPaint("border", varMap);
+      sepWrap.appendChild(sep);
+      surface.appendChild(sepWrap);
+      var row = makeFrame("Row", "HORIZONTAL", 16);
+      stretchX(row);
+      row.counterAxisAlignItems = "CENTER";
+      row.fills = [];
+      var copy = makeFrame("Copy", "VERTICAL", 4);
+      copy.primaryAxisSizingMode = "AUTO";
+      copy.counterAxisSizingMode = "FIXED";
+      copy.layoutGrow = 1;
+      copy.fills = [];
+      var rowTitle = makeTokenText("Delete workspace", 14, sansMediumStyle, "foreground", varMap, "Title", sansMediumFamily);
+      rowTitle.textAutoResize = "HEIGHT";
+      rowTitle.layoutAlign = "STRETCH";
+      copy.appendChild(rowTitle);
+      var rowDescription = makeTokenText("Remove the workspace and every project inside it.", 14, "Regular", "foreground", varMap, "Description", sansFamily);
+      rowDescription.textAutoResize = "HEIGHT";
+      rowDescription.layoutAlign = "STRETCH";
+      copy.appendChild(rowDescription);
+      row.appendChild(copy);
+      var deleteButton = btns.buttonInstance("Destructive", "Sm", "Delete");
+      if (deleteButton) {
+        deleteButton.name = "Delete Workspace";
+        row.appendChild(deleteButton);
+      }
+      surface.appendChild(row);
+      return card;
+    }
+    function buildAlertDialogDocsPage() {
+      var page = createDocPage(kit, {
+        breadcrumb: "Alert Dialog",
+        title: "Alert Dialogs",
+        description: "An alert dialog interrupts the user to confirm a critical action.",
+        preview: trigger("Default", "Delete")
+      });
+      page.appendChild(docSeparator(kit));
+      var tileSmall = 357.33;
+      var tileInnerSmall = tileSmall - 48;
+      var types = docGrid([
+        docRow([
+          docTile(kit, "Default", trigger("Outline", "Show alert"), tileSmall),
+          docTile(kit, "Destructive", trigger("Destructive", "Delete", "trash-2"), tileSmall)
+        ])
+      ]);
+      var composition = docGrid([
+        docRow([
+          docTile(kit, "With media", trigger("Outline", "With media"), tileSmall),
+          docTile(kit, "Text only", trigger("Outline", "Text only"), tileSmall),
+          docTile(kit, "Compact size", trigger("Outline", "Compact"), tileSmall)
+        ])
+      ]);
+      var openStates = docGrid([
+        docRow([
+          docTile(kit, "Open", openPanel(tileInnerSmall, {
+            title: "Save changes?",
+            description: "Your edits will be visible to everyone.",
+            cancelLabel: "Cancel",
+            confirmLabel: "Save"
+          }), tileSmall),
+          docTile(kit, "Open destructive", openPanel(tileInnerSmall, {
+            destructive: true,
+            title: "Delete project?",
+            description: "This permanently removes the project.",
+            cancelLabel: "Cancel",
+            confirmLabel: "Delete"
+          }), tileSmall)
+        ])
+      ]);
+      var overviewGroups = makeFrame("Groups", "VERTICAL", 48);
+      overviewGroups.fills = [];
+      stretchX(overviewGroups);
+      overviewGroups.appendChild(docGroup(kit, "Types", types));
+      overviewGroups.appendChild(docGroup(kit, "Composition", composition));
+      overviewGroups.appendChild(docGroup(kit, "Open state", openStates));
+      page.appendChild(docSection(kit, "Overview", null, [overviewGroups]));
+      page.appendChild(docSeparator(kit));
+      page.appendChild(docSection(kit, "Example", null, [docExample()]));
+      page.appendChild(docSeparator(kit));
+      var specs = makeFrame("Specs", "VERTICAL", 0);
+      stretchX(specs);
+      specs.fills = [];
+      specs.appendChild(docSeparator(kit));
+      var specRows = [
+        { label: "Types", values: ["Default", "Destructive"] },
+        {
+          label: "Anatomy",
+          values: [
+            "Overlay",
+            "Content",
+            "Header",
+            "Title",
+            "Description",
+            "Footer"
+          ]
+        },
+        { label: "Actions", values: ["Cancel + Confirm", "Confirm only"] },
+        { label: "Media", values: ["True", "False"] },
+        { label: "Size", values: ["Default", "Small"] },
+        { label: "State", values: ["Closed", "Open"] }
+      ];
+      for (var sri = 0;sri < specRows.length; sri++) {
+        specs.appendChild(docSpecRow(kit, specRows[sri].label, specRows[sri].values));
+        specs.appendChild(docSeparator(kit));
+      }
+      page.appendChild(docSection(kit, "Specs", null, [specs]));
+      applyDocLineHeights(page);
+      return page;
+    }
+    return buildAlertDialogDocsPage();
   }
 
   // src/importer/docs/button-docs.ts
@@ -4782,7 +5235,7 @@
         card.counterAxisAlignItems = "MIN";
         card.cornerRadius = rad(1.8);
         card.fills = tokenPaint("muted", varMap);
-        card.appendChild(makeTokenText(label, 10, "Medium", "muted-foreground", varMap, "Label"));
+        card.appendChild(makeTokenText(label, 10, "Medium", "muted-foreground", varMap, "Label", sansFamily));
         card.appendChild(makeTokenText(value, 16, sansSemiboldStyle, "foreground", varMap, "Value", sansSemiboldFamily));
         return card;
       };
@@ -4796,7 +5249,7 @@
       cover.strokeWeight = 1;
       cover.strokeAlign = "INSIDE";
       cover.cornerRadius = Math.max(radiusPx * 2.6, 12);
-      var eyebrow = makeTokenText("DESIGN SYSTEM", 10, "Medium", "muted-foreground", varMap, "Eyebrow");
+      var eyebrow = makeTokenText("DESIGN SYSTEM", 10, "Medium", "muted-foreground", varMap, "Eyebrow", sansFamily);
       eyebrow.letterSpacing = { unit: "PIXELS", value: 1.6 };
       cover.appendChild(eyebrow);
       cover.appendChild(makeWrappedText(projectName, 40, sansSemiboldStyle, "foreground", varMap, 928, "Title", sansSemiboldFamily));
@@ -4920,8 +5373,10 @@
       }
       frameTypo = makeSectionFrame("Typography", "Typography", "Text styles generated from the design's font families");
       var typoList = makeFrame("Styles", "VERTICAL", 24);
+      var localStyles = await figma.getLocalTextStylesAsync();
       for (var st of styles) {
-        var ts = figma.createTextStyle();
+        var existing = localStyles.find((s) => s.name === st.label);
+        var ts = existing || figma.createTextStyle();
         ts.name = st.label;
         ts.fontName = { family: st.family, style: st.style };
         ts.fontSize = st.size;
@@ -5121,6 +5576,8 @@
       accCompMap: {},
       altComps: [],
       altCompMap: {},
+      adlgComps: [],
+      adlgCompMap: {},
       docs,
       rad: function(factor) {
         return Math.max(0, Math.round(radiusPx * factor));
@@ -5152,6 +5609,19 @@
       var alertSection = rootKids[rootKids.length - 1];
       ctx.root.insertChild(buttonSectionIndex, alertSection);
     }
+    var alertDialogLibrary = buildAlertDialogSection(ctx);
+    ctx.adlgComps = alertDialogLibrary.comps;
+    ctx.adlgCompMap = alertDialogLibrary.map;
+    var rootKids2 = ctx.root.children;
+    var alertSectionIndex = -1;
+    for (var rki2 = 0;rki2 < rootKids2.length; rki2++) {
+      if (rootKids2[rki2].name === "Alert")
+        alertSectionIndex = rki2;
+    }
+    if (alertSectionIndex >= 0) {
+      var alertDialogSection = rootKids2[rootKids2.length - 1];
+      ctx.root.insertChild(alertSectionIndex + 1, alertDialogSection);
+    }
     buildBadgeSection(ctx);
     buildFormsSection(ctx);
     buildDisplaySection(ctx);
@@ -5173,9 +5643,13 @@
       figma.currentPage.appendChild(alertDocs);
       alertDocs.x = accordionDocs.width + 160;
       alertDocs.y = 0;
+      var alertDialogDocs = createAlertDialogDocsPage(docsKit);
+      figma.currentPage.appendChild(alertDialogDocs);
+      alertDialogDocs.x = alertDocs.x + alertDocs.width + 160;
+      alertDialogDocs.y = 0;
       buttonDocs = createButtonDocsPage(docsKit);
       figma.currentPage.appendChild(buttonDocs);
-      buttonDocs.x = alertDocs.x + alertDocs.width + 160;
+      buttonDocs.x = alertDialogDocs.x + alertDialogDocs.width + 160;
       buttonDocs.y = 0;
       var buttonGroupDocs = createButtonGroupDocsPage(docsKit);
       figma.currentPage.appendChild(buttonGroupDocs);

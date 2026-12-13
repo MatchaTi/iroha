@@ -13,8 +13,10 @@ import { buildBadgeSection } from "./components/badge";
 import { buildButtonSection } from "./components/button";
 import { buildAccordionSection } from "./components/accordion";
 import { buildAlertSection } from "./components/alert";
+import { buildAlertDialogSection } from "./components/alert-dialog";
 import { createAccordionDocsPage } from "./docs/accordion-docs";
 import { createAlertDocsPage } from "./docs/alert-docs";
+import { createAlertDialogDocsPage } from "./docs/alert-dialog-docs";
 import { createButtonDocsPage } from "./docs/button-docs";
 import { createButtonGroupDocsPage } from "./docs/button-group-docs";
 import { createSnapshotGallery } from "./docs/snapshot-gallery";
@@ -171,6 +173,8 @@ export async function importTokens(t: TokenBundle): Promise<void> {
     accCompMap: {},
     altComps: [],
     altCompMap: {},
+    adlgComps: [],
+    adlgCompMap: {},
     docs: docs,
     rad: function (factor: number) {
       return Math.max(0, Math.round(radiusPx * factor));
@@ -204,6 +208,19 @@ export async function importTokens(t: TokenBundle): Promise<void> {
     var alertSection = rootKids[rootKids.length - 1] as FrameNode;
     ctx.root.insertChild(buttonSectionIndex, alertSection);
   }
+  var alertDialogLibrary = buildAlertDialogSection(ctx);
+  ctx.adlgComps = alertDialogLibrary.comps;
+  ctx.adlgCompMap = alertDialogLibrary.map;
+  // Keep the library alphabetical: Alert Dialog sits after Alert.
+  var rootKids2 = ctx.root.children;
+  var alertSectionIndex = -1;
+  for (var rki2 = 0; rki2 < rootKids2.length; rki2++) {
+    if (rootKids2[rki2].name === "Alert") alertSectionIndex = rki2;
+  }
+  if (alertSectionIndex >= 0) {
+    var alertDialogSection = rootKids2[rootKids2.length - 1] as FrameNode;
+    ctx.root.insertChild(alertSectionIndex + 1, alertDialogSection);
+  }
   buildBadgeSection(ctx);
 
   buildFormsSection(ctx);
@@ -235,9 +252,14 @@ export async function importTokens(t: TokenBundle): Promise<void> {
     alertDocs.x = accordionDocs.width + 160;
     alertDocs.y = 0;
 
+    var alertDialogDocs = createAlertDialogDocsPage(docsKit);
+    figma.currentPage.appendChild(alertDialogDocs);
+    alertDialogDocs.x = alertDocs.x + alertDocs.width + 160;
+    alertDialogDocs.y = 0;
+
     buttonDocs = createButtonDocsPage(docsKit);
     figma.currentPage.appendChild(buttonDocs);
-    buttonDocs.x = alertDocs.x + alertDocs.width + 160;
+    buttonDocs.x = alertDialogDocs.x + alertDialogDocs.width + 160;
     buttonDocs.y = 0;
 
     var buttonGroupDocs = createButtonGroupDocsPage(docsKit);

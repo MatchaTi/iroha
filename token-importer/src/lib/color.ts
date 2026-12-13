@@ -54,6 +54,31 @@ export function tokenHex(token: string, fallback: string) {
   return currentLightHex[token] || fallback;
 }
 
+/**
+ * Opaque tint of a token over a base token (background by default). Use for
+ * translucent fills where Figma drops paint opacity on variable-bound paints
+ * (10% tints and scrims render at full strength otherwise).
+ */
+export function tintPaint(
+  token: string,
+  opacity: number,
+  fallback: string,
+  baseToken?: string,
+): SolidPaint[] {
+  var fg = hexToRgb(tokenHex(token, fallback));
+  var bg = hexToRgb(currentLightHex[baseToken || "background"] || "#FFFFFF");
+  return [
+    {
+      type: "SOLID",
+      color: {
+        r: bg.r + (fg.r - bg.r) * opacity,
+        g: bg.g + (fg.g - bg.g) * opacity,
+        b: bg.b + (fg.b - bg.b) * opacity,
+      },
+    },
+  ];
+}
+
 /** Apply a uniform opacity to paints without losing variable bindings. */
 export function fade(paints: Paint[], opacity: number): Paint[] {
   var out: Paint[] = [];

@@ -104,7 +104,15 @@ export function createButtonElements(kit: UiKit): ButtonElements {
       fallback.cornerRadius = Math.max(Math.round(radiusPx - 2), 0);
       fallback.fills = tokenPaint("primary", varMap);
       fallback.appendChild(
-        makeTokenText("Button", 14, "Regular", "primary-foreground", varMap),
+        makeTokenText(
+          "Button",
+          14,
+          "Regular",
+          "primary-foreground",
+          varMap,
+          undefined,
+          kit.sansFamily,
+        ),
       );
       return fallback;
     }

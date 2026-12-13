@@ -12,6 +12,7 @@ export function makeTokenText(
   fallback?: string,
 ): TextNode {
   var t = figma.createText();
+  // family is always passed explicitly by callers; no default needed here.
   t.fontName = { family: family || "Inter", style: style };
   t.fontSize = size;
   t.characters = chars;

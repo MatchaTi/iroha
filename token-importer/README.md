@@ -139,6 +139,7 @@ Design system designers, product designers, and design engineers who want a cons
 | Library · Shadow           | Effect styles and shadow showcase                                                                 |
 | Library · Accordion        | Component set for state × content combinations                                                    |
 | Library · Alert            | Component set for variant × icon × content × action combinations                                  |
+| Library · Alert Dialog     | Open panels for type × media × size × action combinations                                         |
 | Library · Button           | Component set for every variant × size combination                                                |
 | Library · Badge            | Component set for every badge variant                                                             |
 | Components · Forms         | Input, Textarea, Label, Checkbox, Radio Group, Switch, and Select                                 |
@@ -167,6 +168,7 @@ Component sets are generated from the imported tokens; components adapt to the d
 - **Select** — default, focus, invalid, and disabled states, with editable Label and Helper text properties and boolean visibility toggles.
 - **Accordion** — collapsed/expanded states with title-only and title + description content, plus a documentation page.
 - **Alert** — default and destructive variants with optional icon, description, and inline action, plus a documentation page.
+- **Alert Dialog** — open-state confirmation panels with default/destructive types, optional media, two sizes, and cancel/confirm actions, plus a documentation page.
 - **Card** — size combinations with token-driven surfaces.
 - **Avatar** — small, default, and large sizes.
 - **Table** — default and striped variants.
