@@ -118,12 +118,8 @@ export function NewDesign() {
           <div className="relative px-6 pt-6 pb-5">
             <div className="mb-4 flex items-start justify-between">
               <div>
-                <h2 className="mb-2 text-[26px] font-bold text-zinc-900">
-                  Design System
-                </h2>
-                <p className="text-xs text-zinc-600">
-                  Figma Design System Generator
-                </p>
+                <h2 className="mb-2 text-[26px] font-bold">Design System</h2>
+                <p className="text-xs">Figma Design System Generator</p>
               </div>
               <svg className="h-10 w-10" viewBox="0 0 38 57" fill="none">
                 <path
@@ -159,7 +155,7 @@ export function NewDesign() {
           <div className="relative bg-white px-6 py-6">
             <div className="space-y-4">
               <div>
-                <p className="mb-2 text-[10px] font-medium tracking-wide text-zinc-500 uppercase">
+                <p className="mb-2 text-[10px] font-medium tracking-wide uppercase">
                   Badge
                 </p>
                 <div className="flex flex-wrap gap-2">
@@ -179,7 +175,7 @@ export function NewDesign() {
               </div>
 
               <div>
-                <p className="mb-2 text-[10px] font-medium tracking-wide text-zinc-500 uppercase">
+                <p className="mb-2 text-[10px] font-medium tracking-wide uppercase">
                   Button
                 </p>
                 <div className="flex flex-wrap gap-2">
@@ -196,53 +192,43 @@ export function NewDesign() {
               </div>
 
               <div>
-                <p className="mb-2 text-[10px] font-medium tracking-wide text-zinc-500 uppercase">
+                <p className="mb-2 text-[10px] font-medium tracking-wide uppercase">
                   Checkbox
                 </p>
                 <div className="space-y-1.5">
                   <div className="flex items-center gap-2">
                     <Checkbox defaultChecked />
-                    <label className="text-xs text-zinc-700">
-                      Accept terms
-                    </label>
+                    <label className="text-xs">Accept terms</label>
                   </div>
                   <div className="flex items-center gap-2">
                     <Checkbox />
-                    <label className="text-xs text-zinc-700">
-                      Subscribe to newsletter
-                    </label>
+                    <label className="text-xs">Subscribe to newsletter</label>
                   </div>
                 </div>
               </div>
 
               <div>
-                <p className="mb-2 text-[10px] font-medium tracking-wide text-zinc-500 uppercase">
+                <p className="mb-2 text-[10px] font-medium tracking-wide uppercase">
                   Radio
                 </p>
                 <RadioGroup defaultValue="option1" className="gap-1.5">
                   <div className="flex items-center gap-2">
                     <RadioGroupItem value="option1" />
-                    <label className="text-xs text-zinc-700">
-                      Default Option
-                    </label>
+                    <label className="text-xs">Default Option</label>
                   </div>
                   <div className="flex items-center gap-2">
                     <RadioGroupItem value="option2" />
-                    <label className="text-xs text-zinc-700">
-                      Alternative Option
-                    </label>
+                    <label className="text-xs">Alternative Option</label>
                   </div>
                   <div className="flex items-center gap-2">
                     <RadioGroupItem value="option3" />
-                    <label className="text-xs text-zinc-700">
-                      Other Option
-                    </label>
+                    <label className="text-xs">Other Option</label>
                   </div>
                 </RadioGroup>
               </div>
 
               <div>
-                <p className="mb-2 text-[10px] font-medium tracking-wide text-zinc-500 uppercase">
+                <p className="mb-2 text-[10px] font-medium tracking-wide uppercase">
                   Input
                 </p>
                 <Input placeholder="Type here..." className="h-8 text-xs" />
@@ -258,15 +244,11 @@ export function NewDesign() {
           {/* Footer info */}
           <div className="relative px-6 py-5">
             <div className="text-center">
-              <p className="text-[10px] font-medium tracking-wide text-zinc-500 uppercase">
+              <p className="text-[10px] font-medium tracking-wide uppercase">
                 Built with
               </p>
-              <p className="mt-1.5 text-sm font-bold text-zinc-900">
-                React + Tailwind CSS
-              </p>
-              <p className="mt-2 text-[9px] tracking-wide text-zinc-400">
-                SHADCN.COM
-              </p>
+              <p className="mt-1.5 text-sm font-bold">React + Tailwind CSS</p>
+              <p className="mt-2 text-[9px] tracking-wide">SHADCN.COM</p>
             </div>
           </div>
         </div>
