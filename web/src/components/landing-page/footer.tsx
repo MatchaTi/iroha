@@ -4,7 +4,7 @@ import { IrohaLogo } from "../designs/iroha-logo"
 
 export function Footer() {
   return (
-    <footer className="flex items-center justify-between gap-2 p-4 lg:px-60">
+    <footer className="mx-auto flex max-w-[1440px] items-center justify-between gap-2 p-4 md:p-8 lg:px-40">
       <p>
         Created by{" "}
         <a

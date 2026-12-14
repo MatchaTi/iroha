@@ -1,13 +1,12 @@
 import { PROJECT_NAME_JP } from "@/lib/constants"
 import { Link } from "react-router"
 import { GithubIcon } from "../shared/github-icon"
-import { ThemeToggle } from "../shared/theme-toggle"
 import { Button } from "../ui/button"
 import { IrohaLogo } from "../designs/iroha-logo"
 
 export function Navbar() {
   return (
-    <nav className="fixed top-0 right-0 left-0 z-10 flex items-center justify-between gap-2 p-4 lg:px-60">
+    <nav className="fixed top-0 right-0 left-0 z-10 mx-auto flex max-w-[1440px] items-center justify-between gap-2 p-4 md:p-8 lg:px-40">
       <Link to="/" className="flex items-center gap-2">
         <div className="flex size-10 items-center justify-center rounded-lg text-background">
           <IrohaLogo className="size-6" />
@@ -39,7 +38,6 @@ export function Navbar() {
           variant={"secondary"}
           render={<Link to="/new">Get Started</Link>}
         />
-        <ThemeToggle />
       </section>
     </nav>
   )

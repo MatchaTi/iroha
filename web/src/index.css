@@ -157,6 +157,10 @@
     background-position: 0 0, 0 0, 0 -0.56px, -0.56px 0;
 }
 
+.iroha-container {
+    @apply mx-auto max-w-[1440px] p-4 md:p-8 lg:px-40 lg:py-32;
+}
+
 ::view-transition-old(root),
 ::view-transition-new(root) {
     animation: none;
